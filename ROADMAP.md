@@ -1,6 +1,6 @@
 # Roadmap and Copilot Handoff
 
-Last reviewed: 2026-11-25
+Last reviewed: 2026-12-01
 
 This is a suggested roadmap, not a commitment to implement every item. The app already covers the core pilot workflow. Pick one follow-up at a time and confirm the desired behavior before making larger product decisions.
 
@@ -26,6 +26,7 @@ Implemented:
 - Create a blank `schemaVersion: 1` dataset from the welcome screen without loading a file. Drills may be created unassigned and assigned to stages later; export downloads the working copy as a new JSON file.
 - German and English interface strings. The browser's preferred language is checked on each startup; German is the fallback. The choice is not saved.
 - Build and deploy scripts include the project's MIT license and generated third-party notices.
+- Playwright smoke tests cover the planner preview, modification reassignment, JSON export (including optional diagram preservation), and editor layout in desktop Chromium and iPhone 13-sized WebKit emulation. There is no CI workflow; device emulation does not replace real-device checks.
 - Refactored the app into a small shell with separate data-source, data-editor, plan-view, and validated data-store responsibilities. Focused editor and planner tests live with their components; app-level tests cover integration flows.
 
 Important current constraints:
@@ -43,20 +44,7 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ## Suggested roadmap
 
-### 1. Add Playwright smoke tests
-
-Playwright smoke tests now cover user-visible workflows in desktop Chromium and an iPhone 13-sized WebKit emulation. The current Angular/Vitest tests exercise components and app integration in jsdom, but do not launch a real browser. There is no CI workflow yet.
-
-Start with a few user-visible flows rather than duplicating detailed unit-test coverage:
-
-1. Load a dataset, select a drill and modification, and verify the plan preview.
-2. Delete a used modification, cancel, then reassign it and verify that a valid selected plan option is preserved.
-3. Edit and export JSON, checking the downloaded content.
-4. Smoke-check the editor at mobile and intermediate widths (including around 760px and just below/above the 1280px header breakpoint), and verify that no horizontal overflow or clipped controls appear.
-
-Keep the suite focused and run it against the local app. Add CI or further browser targets only if they prove useful. Device and viewport emulation can catch layout issues, but do not replace checking on a real iPhone or Android device.
-
-### 2. Refactor the training-data editor
+### 1. Refactor the training-data editor
 
 Before adding more editing features, reduce the size and coupling of the editor. The main pressure points are the combined navigation, drill editing, stage and label managers, and modification/option management in [`training-data-editor.ts`](./src/app/training-data-editor.ts) and its large template. The feature tests and app integration tests have also grown into large files.
 
@@ -70,11 +58,11 @@ Refactor in small, behavior-preserving steps:
 
 Use the Playwright smoke tests as a user-visible safety net while preserving the existing unit and integration coverage. Avoid a big-bang rewrite.
 
-### 3. Validate the real trainer workflow
+### 2. Validate the real trainer workflow
 
 Use the app to create and share a few actual sessions. Record friction points and decide which optional features below would solve a real problem. Keep the current lightweight workflow if it is sufficient.
 
-### 4. Design and add drill diagrams
+### 3. Design and add drill diagrams
 
 The user has identified diagrams as a future feature, with fixed entries such as players and goals placed freely. Agree on the diagram format before implementing it.
 
@@ -86,11 +74,11 @@ Suggested sequence:
 
 Prefer normalized coordinates and known element types over arbitrary executable markup or unrestricted image URLs. Do not assume which elements or editing gestures are required; confirm them with the trainer.
 
-### 5. Consider session-plan refinements only when needed
+### 4. Consider session-plan refinements only when needed
 
 Possible additions include durations, a plan title/date, changing stage order, duplicating drills, or saving/restoring a draft. These are not part of the current pilot. Decide each independently; in particular, ask before adding browser persistence or changing the fixed-stage workflow.
 
-### 6. Improve data and release confidence
+### 5. Improve data and release confidence
 
 - Add a check that every preloaded dataset listed in the catalog exists and passes the same schema/reference validation used at runtime.
 - Keep focused tests for loading, replacement confirmation, editor operations, reference cleanup, WhatsApp formatting, localization, and JSON export.
