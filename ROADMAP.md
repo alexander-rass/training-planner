@@ -45,7 +45,7 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ### 1. Add Playwright smoke tests
 
-Add a small browser-level suite using Playwright. The current Angular/Vitest tests exercise components and app integration in jsdom, but do not launch a real browser. There is no browser-test setup or CI workflow yet.
+Playwright smoke tests now cover user-visible workflows in desktop Chromium and an iPhone 13-sized WebKit emulation. The current Angular/Vitest tests exercise components and app integration in jsdom, but do not launch a real browser. There is no CI workflow yet.
 
 Start with a few user-visible flows rather than duplicating detailed unit-test coverage:
 
@@ -54,7 +54,7 @@ Start with a few user-visible flows rather than duplicating detailed unit-test c
 3. Edit and export JSON, checking the downloaded content.
 4. Smoke-check the editor at mobile and intermediate widths (including around 760px and just below/above the 1280px header breakpoint), and verify that no horizontal overflow or clipped controls appear.
 
-Run against the local app first. Add CI and additional browsers only if the initial suite proves useful. Viewport emulation can catch layout issues, but does not replace checking on a real iPhone or Android device.
+Keep the suite focused and run it against the local app. Add CI or further browser targets only if they prove useful. Device and viewport emulation can catch layout issues, but do not replace checking on a real iPhone or Android device.
 
 ### 2. Refactor the training-data editor
 

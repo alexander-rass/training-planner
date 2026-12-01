@@ -13,6 +13,10 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'iphone-13-webkit',
+      use: { ...devices['iPhone 13'] },
+    },
   ],
   webServer: {
     command: 'npm start -- --host 127.0.0.1',

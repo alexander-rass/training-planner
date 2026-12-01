@@ -42,8 +42,14 @@ npm test -- --watch=false
 npm run build
 ```
 
-Run the browser smoke tests with Playwright (install its Chromium browser once with
-`npx playwright install chromium`):
+Run the browser smoke tests with Playwright in desktop Chromium and iPhone 13-sized WebKit
+emulation. Install both browsers once with:
+
+```sh
+npx playwright install chromium webkit
+```
+
+Then run:
 
 ```sh
 npm run test:e2e
