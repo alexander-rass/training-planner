@@ -42,6 +42,13 @@ npm test -- --watch=false
 npm run build
 ```
 
+Run the browser smoke tests with Playwright (install its Chromium browser once with
+`npx playwright install chromium`):
+
+```sh
+npm run test:e2e
+```
+
 ## Training data
 
 Training JSON files use `schemaVersion: 1` and contain a human-readable top-level `name`, a catalog, and a drill list. Older files without a name receive one from the preloaded dataset name or local filename when loaded. Export filenames are generated from the dataset name, with spaces and other separators converted to hyphens. A drill may have an empty `availableStageIds` list when it is not currently assigned to any stage:
