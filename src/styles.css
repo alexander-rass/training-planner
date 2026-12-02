@@ -249,11 +249,17 @@ app-root .modification-browser-controls {
   gap: 0.75rem;
 }
 
+app-root app-search-field {
+  display: block;
+  min-width: 0;
+}
+
 app-root .modification-list {
   display: grid;
   gap: 0.5rem;
 }
 
+app-root .label-list-item,
 app-root .modification-list-item {
   min-height: 3rem;
   padding: 0.7rem 0.9rem;
@@ -267,11 +273,13 @@ app-root .modification-list-item {
   text-align: left;
 }
 
+app-root .label-list-item:hover,
 app-root .modification-list-item:hover {
   border-color: #287348;
   background: #edf5ef;
 }
 
+app-root .label-list-item:disabled,
 app-root .modification-list-item:disabled {
   cursor: not-allowed;
   opacity: 0.6;
@@ -306,6 +314,10 @@ app-root .modification-editor-row {
   border: 1px solid #dce5dc;
   border-radius: 0.65rem;
   background: #fff;
+}
+
+app-root .label-detail-card {
+  border-color: #b8cdbb;
 }
 
 app-root .stage-editor-fields,
@@ -608,6 +620,60 @@ app-root .editor-choice-group legend {
   width: 100%;
   margin-bottom: 0.5rem;
   font-weight: 700;
+}
+
+app-root .drill-assignment-group {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+app-root .drill-assignment-group legend {
+  font-weight: 700;
+}
+
+app-root .drill-assignment-list,
+app-root .drill-assignment-picker-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+app-root .drill-assignment-picker-list {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+app-root .drill-assignment-row,
+app-root .drill-assignment-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+app-root .drill-assignment-row {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #dce5dc;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+app-root .drill-assignment-picker {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid #dce5dc;
+  border-radius: 0.65rem;
+  background: #f7faf7;
+}
+
+app-root .drill-assignment-picker h4 {
+  margin: 0;
 }
 
 app-root .editor-checkbox {

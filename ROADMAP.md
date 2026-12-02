@@ -18,7 +18,7 @@ Implemented:
 - Manage labels: create, rename, and delete labels; assign them to drills; choose main-filter labels; and handle deletion of used labels with warnings, reassignment, or cancellation.
 - Manage reusable modifications: create and rename modifications and options, assign modifications to drills, and delete or reassign used modifications with option mapping. Valid selected-plan options are preserved where possible.
 - Manage stages: add and rename stages, change their order and default drill counts, and delete them with a usage warning and reassignment or unassignment.
-- Organize edit mode around a hub with dedicated Drills, Stages, Labels, and Modifications areas. Modification editing uses a searchable list and a focused detail screen; drill search, detail, and return navigation remain separate.
+- Organize edit mode around a hub with dedicated Drills, Stages, Labels, and Modifications areas. Label and modification managers use searchable lists and focused detail screens; creating a label clears the search and opens the new label for editing. Drill details show assigned labels and modifications with searchable add pickers and per-item removal. Drill search, detail, and return navigation remain separate.
 - Edit descriptions in a visual Markdown editor with bold, italic, bulleted-list, and numbered-list formatting. The editor displays formatted text and stores Markdown.
 - Search by title, description, coaching point, or label, and filter by stage or label. Open drills in a separate detail screen, with a back action that retains search filters.
 - Validate edits immediately and retain the prior valid data when a change is rejected. Reload the selected preloaded dataset explicitly, including after edits.

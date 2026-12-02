@@ -342,8 +342,13 @@ describe('App', () => {
     fixture.detectChanges();
     openEditorSection(fixture, 'labels');
 
-    const u11Row = compiled.querySelector('.label-editor-row[aria-label="U11"]') as HTMLElement;
-    (u11Row.querySelector('input[type="checkbox"]') as HTMLInputElement).click();
+    (
+      compiled.querySelector('.label-list-item[aria-label="U11"]') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    (
+      compiled.querySelector('.label-detail-card .main-filter-label input') as HTMLInputElement
+    ).click();
     fixture.detectChanges();
 
     const returnButton = [...compiled.querySelectorAll('.header-actions button')].find((button) =>
@@ -583,10 +588,10 @@ describe('App', () => {
     titleInput.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    const labelOptions = compiled
-      .querySelectorAll('.editor-choice-group')[1]
-      ?.querySelectorAll('input[type="checkbox"]');
-    (labelOptions?.[1] as HTMLInputElement).click();
+    const removeLabelButton = compiled.querySelector(
+      '.drill-label-assignments .drill-assignment-row button[aria-label*="U11"]',
+    ) as HTMLButtonElement;
+    removeLabelButton.click();
     fixture.detectChanges();
 
     const createObjectUrl = vi.fn((_blob: Blob) => 'blob:training-data');

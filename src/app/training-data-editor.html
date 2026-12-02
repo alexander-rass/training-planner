@@ -113,16 +113,56 @@
           <h3 id="label-manager-heading">{{ 'editor.labelManagementHeading' | translate }}</h3>
         </div>
         <div class="label-manager">
-          <div class="editor-results-heading">
-            <p>{{ 'editor.labelManagerDescription' | translate }}</p>
-            <button class="copy-button" type="button" [disabled]="isLoading" (click)="addLabel()">
-              {{ 'editor.addLabel' | translate }}
-            </button>
-          </div>
+          @if (selectedLabel(); as label) {
+            <div class="editor-page-heading label-detail-heading">
+              <button
+                class="text-button label-back-button"
+                type="button"
+                (click)="returnToLabelList()"
+              >
+                {{ 'editor.backToLabels' | translate }}
+              </button>
+              <h4>{{ 'editor.labelDetailHeading' | translate }}</h4>
+            </div>
+          } @else {
+            <div class="editor-results-heading">
+              <p>{{ 'editor.labelManagerDescription' | translate }}</p>
+              <button
+                class="copy-button"
+                type="button"
+                [disabled]="isLoading"
+                (click)="addLabel()"
+              >
+                {{ 'editor.addLabel' | translate }}
+              </button>
+            </div>
+
+            <app-search-field
+              [label]="'editor.searchLabels' | translate"
+              [query]="labelSearchQuery()"
+              [disabled]="isLoading"
+              (queryChange)="onLabelSearchChanged($event)"
+            />
+          }
 
           <div class="label-editor-list">
-            @for (label of data.catalog.labels; track label.id) {
-              <section class="label-editor-row" [attr.aria-label]="label.label">
+            @for (label of filteredLabels(); track label.id) {
+              @if (selectedLabelId() === null) {
+                <button
+                  class="label-list-item"
+                  type="button"
+                  [attr.aria-label]="label.label"
+                  [disabled]="isLoading"
+                  (click)="selectLabel(label.id)"
+                >
+                  {{ label.label }}
+                </button>
+              } @else {
+              <section
+                class="label-editor-row"
+                [class.label-detail-card]="selectedLabelId() !== null"
+                [attr.aria-label]="label.label"
+              >
                 <div class="label-editor-fields">
                   <label class="editor-field">
                     <span>{{ 'editor.labelName' | translate }}</span>
@@ -240,8 +280,15 @@
                   </div>
                 }
               </section>
+              }
             } @empty {
-              <p class="editor-hint">{{ 'editor.noLabels' | translate }}</p>
+              <p class="editor-hint">
+                {{
+                  data.catalog.labels.length === 0
+                    ? ('editor.noLabels' | translate)
+                    : ('editor.noLabelSearchMatches' | translate)
+                }}
+              </p>
             }
           </div>
         </div>
@@ -517,14 +564,12 @@
           <div class="modification-manager">
             <p>{{ 'editor.modificationManagerDescription' | translate }}</p>
             <div class="modification-browser-controls">
-              <label class="editor-field">
-                <span>{{ 'editor.searchModifications' | translate }}</span>
-                <input
-                  type="search"
-                  [value]="modificationSearchQuery()"
-                  (input)="onModificationSearchChanged($event)"
-                />
-              </label>
+              <app-search-field
+                [label]="'editor.searchModifications' | translate"
+                [query]="modificationSearchQuery()"
+                [disabled]="isLoading"
+                (queryChange)="onModificationSearchChanged($event)"
+              />
               <button
                 class="copy-button"
                 type="button"
@@ -696,20 +741,178 @@
               }
             </fieldset>
 
-            <fieldset class="editor-choice-group">
+            <fieldset class="drill-assignment-group drill-label-assignments">
               <legend>{{ 'editor.labels' | translate }}</legend>
-              @for (label of data.catalog.labels; track label.id) {
-                <label class="editor-checkbox">
-                  <input
-                    type="checkbox"
+              <div class="drill-assignment-list">
+                @for (label of assignedLabels(drill); track label.id) {
+                  <div class="drill-assignment-row">
+                    <span>{{ label.label }}</span>
+                    <button
+                      class="text-button delete-button"
+                      type="button"
+                      [disabled]="isLoading"
+                      [attr.aria-label]="
+                        'editor.removeLabelFromDrillAria' | translate: { label: label.label }
+                      "
+                      (click)="removeLabelFromDrill(drill, label.id)"
+                    >
+                      {{ 'editor.removeFromDrill' | translate }}
+                    </button>
+                  </div>
+                } @empty {
+                  <p class="editor-hint">{{ 'editor.noAssignedLabels' | translate }}</p>
+                }
+              </div>
+              <button
+                class="copy-button"
+                type="button"
+                [disabled]="isLoading"
+                [attr.aria-expanded]="assignmentPicker() === 'labels'"
+                aria-controls="label-assignment-picker"
+                (click)="toggleAssignmentPicker('labels')"
+              >
+                {{
+                  assignmentPicker() === 'labels'
+                    ? ('editor.closeAssignmentPicker' | translate)
+                    : ('editor.addLabelToDrill' | translate)
+                }}
+              </button>
+
+              @if (assignmentPicker() === 'labels') {
+                <section
+                  id="label-assignment-picker"
+                  class="drill-assignment-picker"
+                  role="region"
+                  aria-labelledby="label-assignment-picker-heading"
+                >
+                  <h4 id="label-assignment-picker-heading">
+                    {{ 'editor.addLabelToDrill' | translate }}
+                  </h4>
+                  <app-search-field
+                    [label]="'editor.searchLabels' | translate"
+                    [query]="assignmentSearchQuery()"
                     [disabled]="isLoading"
-                    [checked]="drill.labelIds.includes(label.id)"
-                    (change)="onDrillLabelToggled(drill, label.id, $event)"
+                    (queryChange)="onAssignmentSearchChanged($event)"
                   />
-                  <span>{{ label.label }}</span>
-                </label>
-              } @empty {
-                <p class="editor-hint">{{ 'editor.noLabels' | translate }}</p>
+                  <div class="drill-assignment-picker-list">
+                    @for (label of availableLabelsForDrill(drill); track label.id) {
+                      <div class="drill-assignment-option">
+                        <span>{{ label.label }}</span>
+                        <button
+                          class="text-button"
+                          type="button"
+                          [disabled]="isLoading"
+                          [attr.aria-label]="
+                            'editor.addLabelToDrillAria' | translate: { label: label.label }
+                          "
+                          (click)="addLabelToDrill(drill, label.id)"
+                        >
+                          {{ 'editor.addToDrill' | translate }}
+                        </button>
+                      </div>
+                    } @empty {
+                      @if (data.catalog.labels.length === 0) {
+                        <p class="editor-hint">{{ 'editor.noLabels' | translate }}</p>
+                      } @else if (hasUnassignedLabels(drill)) {
+                        <p class="editor-hint">
+                          {{ 'editor.noLabelSearchMatches' | translate }}
+                        </p>
+                      } @else {
+                        <p class="editor-hint">{{ 'editor.allItemsAssigned' | translate }}</p>
+                      }
+                    }
+                  </div>
+                </section>
+              }
+            </fieldset>
+
+            <fieldset class="drill-assignment-group drill-modification-assignments">
+              <legend>{{ 'editor.drillModifications' | translate }}</legend>
+              <div class="drill-assignment-list">
+                @for (modification of assignedModifications(drill); track modification.id) {
+                  <div class="drill-assignment-row">
+                    <span>{{ modification.label }}</span>
+                    <button
+                      class="text-button delete-button"
+                      type="button"
+                      [disabled]="isLoading"
+                      [attr.aria-label]="
+                        'editor.removeModificationFromDrillAria'
+                          | translate: { label: modification.label }
+                      "
+                      (click)="removeModificationFromDrill(drill, modification.id)"
+                    >
+                      {{ 'editor.removeFromDrill' | translate }}
+                    </button>
+                  </div>
+                } @empty {
+                  <p class="editor-hint">{{ 'editor.noAssignedModifications' | translate }}</p>
+                }
+              </div>
+              <button
+                class="copy-button"
+                type="button"
+                [disabled]="isLoading"
+                [attr.aria-expanded]="assignmentPicker() === 'modifications'"
+                aria-controls="modification-assignment-picker"
+                (click)="toggleAssignmentPicker('modifications')"
+              >
+                {{
+                  assignmentPicker() === 'modifications'
+                    ? ('editor.closeAssignmentPicker' | translate)
+                    : ('editor.addModificationToDrill' | translate)
+                }}
+              </button>
+
+              @if (assignmentPicker() === 'modifications') {
+                <section
+                  id="modification-assignment-picker"
+                  class="drill-assignment-picker"
+                  role="region"
+                  aria-labelledby="modification-assignment-picker-heading"
+                >
+                  <h4 id="modification-assignment-picker-heading">
+                    {{ 'editor.addModificationToDrill' | translate }}
+                  </h4>
+                  <app-search-field
+                    [label]="'editor.searchModifications' | translate"
+                    [query]="assignmentSearchQuery()"
+                    [disabled]="isLoading"
+                    (queryChange)="onAssignmentSearchChanged($event)"
+                  />
+                  <div class="drill-assignment-picker-list">
+                    @for (
+                      modification of availableModificationsForDrill(drill);
+                      track modification.id
+                    ) {
+                      <div class="drill-assignment-option">
+                        <span>{{ modification.label }}</span>
+                        <button
+                          class="text-button"
+                          type="button"
+                          [disabled]="isLoading"
+                          [attr.aria-label]="
+                            'editor.addModificationToDrillAria'
+                              | translate: { label: modification.label }
+                          "
+                          (click)="addModificationToDrill(drill, modification.id)"
+                        >
+                          {{ 'editor.addToDrill' | translate }}
+                        </button>
+                      </div>
+                    } @empty {
+                      @if (data.catalog.modifications.length === 0) {
+                        <p class="editor-hint">{{ 'editor.noModifications' | translate }}</p>
+                      } @else if (hasUnassignedModifications(drill)) {
+                        <p class="editor-hint">
+                          {{ 'editor.noModificationMatches' | translate }}
+                        </p>
+                      } @else {
+                        <p class="editor-hint">{{ 'editor.allItemsAssigned' | translate }}</p>
+                      }
+                    }
+                  </div>
+                </section>
               }
             </fieldset>
           </div>

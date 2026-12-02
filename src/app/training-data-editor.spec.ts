@@ -48,6 +48,12 @@ describe('TrainingDataEditor', () => {
     fixture.detectChanges();
   }
 
+  function selectLabel(fixture: ComponentFixture<TrainingDataEditor>, label: string): void {
+    const compiled = fixture.nativeElement as HTMLElement;
+    (compiled.querySelector(`.label-list-item[aria-label="${label}"]`) as HTMLButtonElement).click();
+    fixture.detectChanges();
+  }
+
   it('presents editing areas separately and navigates back to the hub', () => {
     const fixture = createEditorFixture();
     const compiled = fixture.nativeElement as HTMLElement;
@@ -67,6 +73,12 @@ describe('TrainingDataEditor', () => {
     openEditorSection(fixture, 'labels');
     expect(compiled.querySelector('.label-manager-page')).not.toBeNull();
     expect(compiled.querySelector('.stage-manager-page')).toBeNull();
+    expect(compiled.querySelector('.label-detail-card')).toBeNull();
+    selectLabel(fixture, 'U11');
+    expect(compiled.querySelector('.label-detail-card')).not.toBeNull();
+    (compiled.querySelector('.label-back-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.label-detail-card')).toBeNull();
     (
       compiled.querySelector('.label-manager-page .editor-page-heading button') as HTMLButtonElement
     ).click();
@@ -166,14 +178,20 @@ describe('TrainingDataEditor', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const store = TestBed.inject(TrainingDataStore);
 
+    const search = compiled.querySelector(
+      '.label-manager-page app-search-field input',
+    ) as HTMLInputElement;
+    search.value = 'u11';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
     (compiled.querySelector('.label-manager .copy-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(store.trainingData()?.catalog.labels).toHaveLength(3);
+    expect(compiled.querySelector('.label-detail-card')).not.toBeNull();
 
-    const newLabelRow = compiled.querySelector(
-      '.label-editor-row[aria-label="Neues Label"]',
-    ) as HTMLElement;
-    const nameInput = newLabelRow.querySelector('input[type="text"]') as HTMLInputElement;
+    const nameInput = compiled.querySelector(
+      '.label-detail-card input[type="text"]',
+    ) as HTMLInputElement;
     nameInput.value = 'Finishing';
     nameInput.dispatchEvent(new Event('change'));
     fixture.detectChanges();
@@ -181,11 +199,8 @@ describe('TrainingDataEditor', () => {
       store.trainingData()?.catalog.labels.find((label) => label.id === 'new-label')?.label,
     ).toBe('Finishing');
 
-    const updatedLabelRow = compiled.querySelector(
-      '.label-editor-row[aria-label="Finishing"]',
-    ) as HTMLElement;
-    const mainFilterCheckbox = updatedLabelRow.querySelector(
-      'input[type="checkbox"]',
+    const mainFilterCheckbox = compiled.querySelector(
+      '.label-detail-card input[type="checkbox"]',
     ) as HTMLInputElement;
     mainFilterCheckbox.click();
     fixture.detectChanges();
@@ -202,11 +217,15 @@ describe('TrainingDataEditor', () => {
       'darf nicht leer sein',
     );
 
-    (
-      compiled.querySelector(
-        '.label-editor-row[aria-label="Finishing"] .delete-button',
-      ) as HTMLButtonElement
-    ).click();
+    (compiled.querySelector('.label-back-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(
+      (compiled.querySelector('.label-manager-page app-search-field input') as HTMLInputElement)
+        .value,
+    ).toBe('');
+    expect(compiled.querySelector('.label-list-item[aria-label="Finishing"]')).not.toBeNull();
+    selectLabel(fixture, 'Finishing');
+    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(compiled.querySelector('.label-delete-panel')?.textContent).toContain(
       'keiner Übung und keinem Hauptfilter zugeordnet',
@@ -219,17 +238,39 @@ describe('TrainingDataEditor', () => {
     );
   });
 
+  it('searches labels in the label manager', () => {
+    const fixture = createEditorFixture();
+    openEditorSection(fixture, 'labels');
+    const compiled = fixture.nativeElement as HTMLElement;
+    const search = compiled.querySelector(
+      '.label-manager-page app-search-field input',
+    ) as HTMLInputElement;
+
+    search.value = 'u11';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(compiled.querySelectorAll('.label-editor-list .label-list-item')).toHaveLength(1);
+    expect(
+      compiled.querySelector('.label-editor-list .label-list-item')?.getAttribute('aria-label'),
+    ).toBe('U11');
+
+    search.value = 'missing';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(compiled.querySelectorAll('.label-editor-list .label-list-item')).toHaveLength(0);
+    expect(compiled.querySelector('.label-editor-list')?.textContent).toContain(
+      'Keine Labels passen zu dieser Suche',
+    );
+  });
+
   it('warns before deleting a used label and supports cancellation, reassignment, or removal', () => {
     const fixture = createEditorFixture();
     openEditorSection(fixture, 'labels');
     const compiled = fixture.nativeElement as HTMLElement;
     const store = TestBed.inject(TrainingDataStore);
 
-    (
-      compiled.querySelector(
-        '.label-editor-row[aria-label="Passing"] .delete-button',
-      ) as HTMLButtonElement
-    ).click();
+    selectLabel(fixture, 'Passing');
+    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(compiled.querySelector('.label-delete-panel [role="alert"]')?.textContent).toContain(
       '2 Übungen',
@@ -243,11 +284,7 @@ describe('TrainingDataEditor', () => {
     expect(compiled.querySelector('.label-delete-panel')).toBeNull();
     expect(store.trainingData()?.catalog.labels.some((label) => label.id === 'passing')).toBe(true);
 
-    (
-      compiled.querySelector(
-        '.label-editor-row[aria-label="Passing"] .delete-button',
-      ) as HTMLButtonElement
-    ).click();
+    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     const reassignment = compiled.querySelector('.label-delete-panel select') as HTMLSelectElement;
     reassignment.value = 'u11';
@@ -262,11 +299,8 @@ describe('TrainingDataEditor', () => {
     expect(data?.drills.map((drill) => drill.labelIds)).toEqual([['u11'], ['u11']]);
     expect(compiled.querySelector('.label-delete-panel')).toBeNull();
 
-    (
-      compiled.querySelector(
-        '.label-editor-row[aria-label="U11"] .delete-button',
-      ) as HTMLButtonElement
-    ).click();
+    selectLabel(fixture, 'U11');
+    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect((compiled.querySelector('.label-delete-panel select') as HTMLSelectElement).value).toBe(
       '',
@@ -303,11 +337,8 @@ describe('TrainingDataEditor', () => {
     expect(error).toBeNull();
     fixture.detectChanges();
 
-    (
-      compiled.querySelector(
-        '.label-editor-row[aria-label="Passing"] .delete-button',
-      ) as HTMLButtonElement
-    ).click();
+    selectLabel(fixture, 'Passing');
+    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(compiled.querySelector('.label-delete-panel [role="alert"]')?.textContent).toContain(
       '5 Übungen',
@@ -316,6 +347,81 @@ describe('TrainingDataEditor', () => {
     expect(compiled.querySelector('.label-delete-panel')?.textContent).not.toContain(
       'Label extra drill 1',
     );
+  });
+
+  it('searches for and adds or removes labels and modifications in drill details', () => {
+    const fixture = createEditorFixture();
+    openEditorSection(fixture, 'drills');
+    const compiled = fixture.nativeElement as HTMLElement;
+    const store = TestBed.inject(TrainingDataStore);
+    const drillChoices = compiled.querySelectorAll('.editor-drill-choice');
+    expect(drillChoices[1]?.textContent).toContain('Passing drill');
+    (drillChoices[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const labelGroup = compiled.querySelector('.drill-label-assignments') as HTMLElement;
+    const addLabels = labelGroup.querySelector('.copy-button') as HTMLButtonElement;
+    addLabels.click();
+    fixture.detectChanges();
+    const labelSearch = labelGroup.querySelector(
+      '.drill-assignment-picker input[type="search"]',
+    ) as HTMLInputElement;
+    labelSearch.value = 'passing';
+    labelSearch.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(labelGroup.querySelectorAll('.drill-assignment-option')).toHaveLength(0);
+    expect(labelGroup.querySelector('.drill-assignment-picker')?.textContent).toContain(
+      'Keine Labels passen zu dieser Suche',
+    );
+
+    labelSearch.value = 'u11';
+    labelSearch.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(labelGroup.querySelectorAll('.drill-assignment-option')).toHaveLength(1);
+    (labelGroup.querySelector('.drill-assignment-option button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(
+      store.trainingData()?.drills.find((drill) => drill.id === 'drill-002')?.labelIds,
+    ).toContain('u11');
+    expect(labelGroup.querySelectorAll('.drill-assignment-option')).toHaveLength(0);
+
+    const u11RemoveButton = labelGroup.querySelector(
+      '.drill-assignment-row button[aria-label*="U11"]',
+    ) as HTMLButtonElement;
+    u11RemoveButton.click();
+    fixture.detectChanges();
+    expect(
+      store.trainingData()?.drills.find((drill) => drill.id === 'drill-002')?.labelIds,
+    ).not.toContain('u11');
+
+    const modificationGroup = compiled.querySelector(
+      '.drill-modification-assignments',
+    ) as HTMLElement;
+    (modificationGroup.querySelector('.copy-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const modificationSearch = modificationGroup.querySelector(
+      '.drill-assignment-picker input[type="search"]',
+    ) as HTMLInputElement;
+    modificationSearch.value = 'selection';
+    modificationSearch.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(modificationGroup.querySelectorAll('.drill-assignment-option')).toHaveLength(1);
+    (
+      modificationGroup.querySelector('.drill-assignment-option button') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    expect(
+      store.trainingData()?.drills.find((drill) => drill.id === 'drill-002')?.modificationIds,
+    ).toEqual(['player-selection']);
+
+    const modificationRemoveButton = modificationGroup.querySelector(
+      '.drill-assignment-row button[aria-label*="Player selection"]',
+    ) as HTMLButtonElement;
+    modificationRemoveButton.click();
+    fixture.detectChanges();
+    expect(
+      store.trainingData()?.drills.find((drill) => drill.id === 'drill-002')?.modificationIds,
+    ).toEqual([]);
   });
 
   it('creates and edits modifications, options, and drill availability', () => {

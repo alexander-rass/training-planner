@@ -98,11 +98,11 @@ test('edits and exports JSON while preserving optional diagram data', async ({ p
 test('keeps the editor controls within common viewport widths', async ({ page }) => {
   await loadSampleDataset(page);
   await page.getByRole('button', { name: 'Edit data' }).click();
+  await page.locator('.modifications-section-card').click();
+  await expect(page.getByRole('heading', { name: 'Manage modifications' })).toBeVisible();
 
   for (const width of [390, 760, 1279, 1281]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.locator('.modifications-section-card').click();
-    await expect(page.getByRole('heading', { name: 'Manage modifications' })).toBeVisible();
 
     const layout = await page.evaluate(() => {
       const viewportWidth = window.innerWidth;
@@ -133,6 +133,5 @@ test('keeps the editor controls within common viewport widths', async ({ page })
       layout.viewportWidth,
     );
     expect(layout.outOfBounds, `clipped controls at ${width}px`).toEqual([]);
-    await page.getByRole('button', { name: 'Back to editing options' }).click();
   }
 });
