@@ -114,6 +114,45 @@ describe('TrainingDataEditor', () => {
     expect(compiled.querySelector('.editor-form')).toBeNull();
   });
 
+  it('retargets the drill label filter when deleting its label', () => {
+    const fixture = createEditorFixture();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    openEditorSection(fixture, 'drills');
+    const labelFilter = compiled.querySelectorAll(
+      '.editor-browser-filters select',
+    )[1] as HTMLSelectElement;
+    labelFilter.value = 'passing';
+    labelFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    (
+      compiled.querySelector('.editor-browser-page .editor-page-heading button') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    openEditorSection(fixture, 'labels');
+    selectLabel(fixture, 'Passing');
+    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const reassignment = compiled.querySelector('.label-delete-panel select') as HTMLSelectElement;
+    reassignment.value = 'u11';
+    reassignment.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    (compiled.querySelector('.label-delete-actions .delete-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    (
+      compiled.querySelector('.label-manager-page .editor-page-heading button') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    openEditorSection(fixture, 'drills');
+
+    expect(
+      (compiled.querySelectorAll('.editor-browser-filters select')[1] as HTMLSelectElement).value,
+    ).toBe('u11');
+  });
+
   it('edits the dataset name and restores it when the input is blank', () => {
     const fixture = createEditorFixture();
     const compiled = fixture.nativeElement as HTMLElement;
@@ -170,183 +209,6 @@ describe('TrainingDataEditor', () => {
       compiled.querySelector('.modification-editor-row[aria-label="Player selection"]'),
     ).not.toBeNull();
     expect(compiled.querySelectorAll('.modification-option-row')).toHaveLength(1);
-  });
-
-  it('creates, renames, and manages main-filter labels', () => {
-    const fixture = createEditorFixture();
-    openEditorSection(fixture, 'labels');
-    const compiled = fixture.nativeElement as HTMLElement;
-    const store = TestBed.inject(TrainingDataStore);
-
-    const search = compiled.querySelector(
-      '.label-manager-page app-search-field input',
-    ) as HTMLInputElement;
-    search.value = 'u11';
-    search.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    (compiled.querySelector('.label-manager .copy-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(store.trainingData()?.catalog.labels).toHaveLength(3);
-    expect(compiled.querySelector('.label-detail-card')).not.toBeNull();
-
-    const nameInput = compiled.querySelector(
-      '.label-detail-card input[type="text"]',
-    ) as HTMLInputElement;
-    nameInput.value = 'Finishing';
-    nameInput.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(
-      store.trainingData()?.catalog.labels.find((label) => label.id === 'new-label')?.label,
-    ).toBe('Finishing');
-
-    const mainFilterCheckbox = compiled.querySelector(
-      '.label-detail-card input[type="checkbox"]',
-    ) as HTMLInputElement;
-    mainFilterCheckbox.click();
-    fixture.detectChanges();
-    expect(store.trainingData()?.catalog.mainFilterLabelIds).toContain('new-label');
-    mainFilterCheckbox.click();
-    fixture.detectChanges();
-    expect(store.trainingData()?.catalog.mainFilterLabelIds).not.toContain('new-label');
-
-    nameInput.value = '  ';
-    nameInput.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(nameInput.value).toBe('Finishing');
-    expect(compiled.querySelector('.data-editor .message.error')?.textContent).toContain(
-      'darf nicht leer sein',
-    );
-
-    (compiled.querySelector('.label-back-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(
-      (compiled.querySelector('.label-manager-page app-search-field input') as HTMLInputElement)
-        .value,
-    ).toBe('');
-    expect(compiled.querySelector('.label-list-item[aria-label="Finishing"]')).not.toBeNull();
-    selectLabel(fixture, 'Finishing');
-    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(compiled.querySelector('.label-delete-panel')?.textContent).toContain(
-      'keiner Übung und keinem Hauptfilter zugeordnet',
-    );
-    expect(compiled.querySelector('.label-delete-panel select')).toBeNull();
-    (compiled.querySelector('.label-delete-actions .delete-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(store.trainingData()?.catalog.labels.some((label) => label.id === 'new-label')).toBe(
-      false,
-    );
-  });
-
-  it('searches labels in the label manager', () => {
-    const fixture = createEditorFixture();
-    openEditorSection(fixture, 'labels');
-    const compiled = fixture.nativeElement as HTMLElement;
-    const search = compiled.querySelector(
-      '.label-manager-page app-search-field input',
-    ) as HTMLInputElement;
-
-    search.value = 'u11';
-    search.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(compiled.querySelectorAll('.label-editor-list .label-list-item')).toHaveLength(1);
-    expect(
-      compiled.querySelector('.label-editor-list .label-list-item')?.getAttribute('aria-label'),
-    ).toBe('U11');
-
-    search.value = 'missing';
-    search.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(compiled.querySelectorAll('.label-editor-list .label-list-item')).toHaveLength(0);
-    expect(compiled.querySelector('.label-editor-list')?.textContent).toContain(
-      'Keine Labels passen zu dieser Suche',
-    );
-  });
-
-  it('warns before deleting a used label and supports cancellation, reassignment, or removal', () => {
-    const fixture = createEditorFixture();
-    openEditorSection(fixture, 'labels');
-    const compiled = fixture.nativeElement as HTMLElement;
-    const store = TestBed.inject(TrainingDataStore);
-
-    selectLabel(fixture, 'Passing');
-    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(compiled.querySelector('.label-delete-panel [role="alert"]')?.textContent).toContain(
-      '2 Übungen',
-    );
-    expect(compiled.querySelectorAll('.label-delete-panel li')).toHaveLength(2);
-    expect(compiled.querySelectorAll('.label-delete-panel [role="alert"]')).toHaveLength(2);
-    expect(store.trainingData()?.catalog.labels.some((label) => label.id === 'passing')).toBe(true);
-
-    (compiled.querySelector('.label-delete-actions .text-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(compiled.querySelector('.label-delete-panel')).toBeNull();
-    expect(store.trainingData()?.catalog.labels.some((label) => label.id === 'passing')).toBe(true);
-
-    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    const reassignment = compiled.querySelector('.label-delete-panel select') as HTMLSelectElement;
-    reassignment.value = 'u11';
-    reassignment.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    (compiled.querySelector('.label-delete-actions .delete-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-
-    const data = store.trainingData();
-    expect(data?.catalog.labels.map((label) => label.id)).toEqual(['u11']);
-    expect(data?.catalog.mainFilterLabelIds).toEqual(['u11']);
-    expect(data?.drills.map((drill) => drill.labelIds)).toEqual([['u11'], ['u11']]);
-    expect(compiled.querySelector('.label-delete-panel')).toBeNull();
-
-    selectLabel(fixture, 'U11');
-    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect((compiled.querySelector('.label-delete-panel select') as HTMLSelectElement).value).toBe(
-      '',
-    );
-    (compiled.querySelector('.label-delete-actions .delete-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(store.trainingData()?.catalog.labels).toEqual([]);
-    expect(store.trainingData()?.catalog.mainFilterLabelIds).toEqual([]);
-    expect(store.trainingData()?.drills.map((drill) => drill.labelIds)).toEqual([[], []]);
-  });
-
-  it('shows only two drill examples when many drills use a label', () => {
-    const fixture = createEditorFixture();
-    openEditorSection(fixture, 'labels');
-    const compiled = fixture.nativeElement as HTMLElement;
-    const store = TestBed.inject(TrainingDataStore);
-    const data = store.trainingData();
-    if (!data?.drills[0]) {
-      throw new Error('The test training data must contain a drill.');
-    }
-
-    const firstDrill = data.drills[0];
-    const error = store.applyChange((current) => ({
-      ...current,
-      drills: [
-        ...current.drills,
-        ...Array.from({ length: 3 }, (_, index) => ({
-          ...firstDrill,
-          id: `label-extra-drill-${index + 1}`,
-          title: `Label extra drill ${index + 1}`,
-        })),
-      ],
-    }));
-    expect(error).toBeNull();
-    fixture.detectChanges();
-
-    selectLabel(fixture, 'Passing');
-    (compiled.querySelector('.label-detail-card .delete-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(compiled.querySelector('.label-delete-panel [role="alert"]')?.textContent).toContain(
-      '5 Übungen',
-    );
-    expect(compiled.querySelectorAll('.label-delete-panel li')).toHaveLength(2);
-    expect(compiled.querySelector('.label-delete-panel')?.textContent).not.toContain(
-      'Label extra drill 1',
-    );
   });
 
   it('searches for and adds or removes labels and modifications in drill details', () => {

@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MarkdownDescriptionEditor } from './markdown-description-editor';
-import { nextAvailableId } from './editor-utils';
+import { filterByQuery, nextAvailableId, replaceReferenceId } from './editor-utils';
 import { SearchField } from './search-field';
 import {
   Drill,
@@ -22,6 +22,8 @@ import {
 } from './training-data';
 import { ModificationSelectionMapping } from './training-plan';
 import { TrainingDataStore } from './training-data-store';
+import { TrainingDataLabelsEditor } from './training-data-labels-editor';
+import type { LabelDataChangeRequest } from './training-data-labels-editor';
 import { TrainingDataStagesEditor } from './training-data-stages-editor';
 import { TranslationMessage } from './translation-message';
 
@@ -29,7 +31,13 @@ type EditorSection = 'home' | 'drills' | 'stages' | 'labels' | 'modifications';
 
 @Component({
   selector: 'app-training-data-editor',
-  imports: [MarkdownDescriptionEditor, SearchField, TrainingDataStagesEditor, TranslatePipe],
+  imports: [
+    MarkdownDescriptionEditor,
+    SearchField,
+    TrainingDataLabelsEditor,
+    TrainingDataStagesEditor,
+    TranslatePipe,
+  ],
   templateUrl: './training-data-editor.html',
 })
 export class TrainingDataEditor implements OnChanges {
@@ -46,17 +54,13 @@ export class TrainingDataEditor implements OnChanges {
   protected readonly selectedEditorDrillId = signal<string | null>(null);
   protected readonly editorSection = signal<EditorSection>('home');
   protected readonly editorSearchQuery = signal('');
-  protected readonly labelSearchQuery = signal('');
   protected readonly modificationSearchQuery = signal('');
   protected readonly assignmentPicker = signal<'labels' | 'modifications' | null>(null);
   protected readonly assignmentSearchQuery = signal('');
-  protected readonly selectedLabelId = signal<string | null>(null);
   protected readonly selectedModificationId = signal<string | null>(null);
   protected readonly editorStageFilterId = signal('');
   protected readonly editorLabelFilterId = signal('');
   protected readonly editorError = signal<TranslationMessage | null>(null);
-  protected readonly pendingLabelDeletionId = signal<string | null>(null);
-  protected readonly labelReassignmentId = signal('');
   protected readonly pendingModificationDeletionId = signal<string | null>(null);
   protected readonly modificationReassignmentId = signal('');
   protected readonly modificationOptionMappings = signal<Record<string, string>>({});
@@ -71,24 +75,19 @@ export class TrainingDataEditor implements OnChanges {
       this.editorSection.set('home');
       this.selectedEditorDrillId.set(null);
       this.modificationSearchQuery.set('');
-      this.labelSearchQuery.set('');
       this.closeAssignmentPicker();
-      this.selectedLabelId.set(null);
       this.selectedModificationId.set(null);
       this.editorSearchQuery.set('');
       this.editorStageFilterId.set('');
       this.editorLabelFilterId.set('');
       this.editorError.set(null);
-      this.cancelLabelDeletion();
       this.cancelModificationDeletion();
       this.cancelOptionDeletion();
     } else if (changes['isEditing'] && !this.isEditing) {
       this.editorSection.set('home');
       this.selectedEditorDrillId.set(null);
-      this.selectedLabelId.set(null);
       this.selectedModificationId.set(null);
       this.closeAssignmentPicker();
-      this.cancelLabelDeletion();
       this.cancelModificationDeletion();
       this.cancelOptionDeletion();
     }
@@ -101,31 +100,13 @@ export class TrainingDataEditor implements OnChanges {
     );
   }
 
-  protected selectedLabel(): LabelDefinition | undefined {
-    const selectedId = this.selectedLabelId();
-    return this.trainingData()?.catalog.labels.find((label) => label.id === selectedId);
-  }
-
   protected filteredModifications(): ModificationDefinition[] {
     const modifications = this.trainingData()?.catalog.modifications ?? [];
-    return this.filterByQuery(modifications, this.modificationSearchQuery());
-  }
-
-  protected filteredLabels(): LabelDefinition[] {
-    const labels = this.trainingData()?.catalog.labels ?? [];
-    const selectedLabel = this.selectedLabel();
-    if (selectedLabel) {
-      return [selectedLabel];
-    }
-    return this.filterByQuery(labels, this.labelSearchQuery());
+    return filterByQuery(modifications, this.modificationSearchQuery());
   }
 
   protected onModificationSearchChanged(query: string): void {
     this.modificationSearchQuery.set(query);
-  }
-
-  protected onLabelSearchChanged(query: string): void {
-    this.labelSearchQuery.set(query);
   }
 
   protected onAssignmentSearchChanged(query: string): void {
@@ -145,7 +126,7 @@ export class TrainingDataEditor implements OnChanges {
   protected availableLabelsForDrill(drill: Drill): LabelDefinition[] {
     const labels = this.trainingData()?.catalog.labels ?? [];
     const unassignedLabels = labels.filter((label) => !drill.labelIds.includes(label.id));
-    return this.filterByQuery(unassignedLabels, this.assignmentSearchQuery());
+    return filterByQuery(unassignedLabels, this.assignmentSearchQuery());
   }
 
   protected availableModificationsForDrill(drill: Drill): ModificationDefinition[] {
@@ -153,7 +134,7 @@ export class TrainingDataEditor implements OnChanges {
     const unassignedModifications = modifications.filter(
       (modification) => !drill.modificationIds.includes(modification.id),
     );
-    return this.filterByQuery(unassignedModifications, this.assignmentSearchQuery());
+    return filterByQuery(unassignedModifications, this.assignmentSearchQuery());
   }
 
   protected hasUnassignedLabels(drill: Drill): boolean {
@@ -239,18 +220,6 @@ export class TrainingDataEditor implements OnChanges {
       this.cancelModificationDeletion();
       this.cancelOptionDeletion();
     }
-  }
-
-  protected selectLabel(labelId: string): void {
-    if (this.trainingData()?.catalog.labels.some((label) => label.id === labelId)) {
-      this.selectedLabelId.set(labelId);
-      this.cancelLabelDeletion();
-    }
-  }
-
-  protected returnToLabelList(): void {
-    this.selectedLabelId.set(null);
-    this.cancelLabelDeletion();
   }
 
   protected returnToModificationList(): void {
@@ -365,10 +334,6 @@ export class TrainingDataEditor implements OnChanges {
     this.selectedEditorDrillId.set(null);
     this.editorSection.set(section);
     this.closeAssignmentPicker();
-    if (section !== 'labels') {
-      this.selectedLabelId.set(null);
-      this.cancelLabelDeletion();
-    }
     if (section !== 'modifications') {
       this.selectedModificationId.set(null);
       this.cancelModificationDeletion();
@@ -380,8 +345,6 @@ export class TrainingDataEditor implements OnChanges {
     this.editorSection.set('home');
     this.selectedEditorDrillId.set(null);
     this.closeAssignmentPicker();
-    this.selectedLabelId.set(null);
-    this.cancelLabelDeletion();
     this.cancelModificationDeletion();
     this.cancelOptionDeletion();
     this.selectedModificationId.set(null);
@@ -699,7 +662,7 @@ export class TrainingDataEditor implements OnChanges {
         },
         drills: data.drills.map((drill) => ({
           ...drill,
-          modificationIds: this.replaceReferenceId(
+          modificationIds: replaceReferenceId(
             drill.modificationIds,
             modification.id,
             targetModificationId,
@@ -727,161 +690,6 @@ export class TrainingDataEditor implements OnChanges {
     }
   }
 
-  protected addLabel(): void {
-    const data = this.trainingData();
-    if (!data || this.isLoading) {
-      return;
-    }
-
-    const label = this.translate.instant('editor.newLabel');
-    if (typeof label !== 'string') {
-      throw new Error('The new label must be a string.');
-    }
-
-    const existingIds = new Set(data.catalog.labels.map((candidate) => candidate.id));
-    let id = 'new-label';
-    let suffix = 2;
-    while (existingIds.has(id)) {
-      id = `new-label-${suffix}`;
-      suffix += 1;
-    }
-
-    const applied = this.applyTrainingDataChange((current) => ({
-      ...current,
-      catalog: {
-        ...current.catalog,
-        labels: [...current.catalog.labels, { id, label }],
-      },
-    }));
-    if (applied) {
-      this.labelSearchQuery.set('');
-      this.selectedLabelId.set(id);
-      this.cancelLabelDeletion();
-    }
-  }
-
-  protected onLabelNameChanged(label: LabelDefinition, event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-    if (input.value.trim().length === 0) {
-      input.value = label.label;
-      this.editorError.set({ key: 'editor.labelNameRequired' });
-      return;
-    }
-    if (
-      !this.applyTrainingDataChange((data) => ({
-        ...data,
-        catalog: {
-          ...data.catalog,
-          labels: data.catalog.labels.map((candidate) =>
-            candidate.id === label.id ? { ...candidate, label: input.value } : candidate,
-          ),
-        },
-      }))
-    ) {
-      input.value = label.label;
-    }
-  }
-
-  protected onMainFilterLabelToggled(label: LabelDefinition, event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-
-    this.applyTrainingDataChange((data) => ({
-      ...data,
-      catalog: {
-        ...data.catalog,
-        mainFilterLabelIds: input.checked
-          ? data.catalog.mainFilterLabelIds.includes(label.id)
-            ? data.catalog.mainFilterLabelIds
-            : [...data.catalog.mainFilterLabelIds, label.id]
-          : data.catalog.mainFilterLabelIds.filter((id) => id !== label.id),
-      },
-    }));
-  }
-
-  protected drillsUsingLabel(labelId: string): Drill[] {
-    return this.trainingData()?.drills.filter((drill) => drill.labelIds.includes(labelId)) ?? [];
-  }
-
-  protected requestDeleteLabel(label: LabelDefinition): void {
-    if (this.isLoading) {
-      return;
-    }
-    this.editorError.set(null);
-    this.pendingLabelDeletionId.set(label.id);
-    this.labelReassignmentId.set('');
-  }
-
-  protected onLabelReassignmentChanged(event: Event): void {
-    const select = event.target;
-    if (!(select instanceof HTMLSelectElement)) {
-      return;
-    }
-
-    const labelId = this.pendingLabelDeletionId();
-    const validTarget =
-      !select.value ||
-      this.trainingData()?.catalog.labels.some(
-        (label) => label.id === select.value && label.id !== labelId,
-      );
-    if (validTarget) {
-      this.labelReassignmentId.set(select.value);
-    } else {
-      select.value = this.labelReassignmentId();
-    }
-  }
-
-  protected cancelLabelDeletion(): void {
-    this.pendingLabelDeletionId.set(null);
-    this.labelReassignmentId.set('');
-  }
-
-  protected confirmDeleteLabel(label: LabelDefinition): void {
-    if (this.pendingLabelDeletionId() !== label.id || this.isLoading) {
-      return;
-    }
-
-    const targetLabelId = this.labelReassignmentId();
-    const remainingLabels = this.trainingData()?.catalog.labels.filter(
-      (candidate) => candidate.id !== label.id,
-    );
-    if (targetLabelId && !remainingLabels?.some((candidate) => candidate.id === targetLabelId)) {
-      this.editorError.set({ key: 'editor.labelReassignmentUnavailable' });
-      return;
-    }
-
-    const applied = this.applyTrainingDataChange((data) => ({
-      ...data,
-      catalog: {
-        ...data.catalog,
-        labels: data.catalog.labels.filter((candidate) => candidate.id !== label.id),
-        mainFilterLabelIds: this.replaceReferenceId(
-          data.catalog.mainFilterLabelIds,
-          label.id,
-          targetLabelId,
-        ),
-      },
-      drills: data.drills.map((drill) => ({
-        ...drill,
-        labelIds: this.replaceReferenceId(drill.labelIds, label.id, targetLabelId),
-      })),
-    }));
-    if (!applied) {
-      return;
-    }
-
-    if (this.editorLabelFilterId() === label.id) {
-      this.editorLabelFilterId.set(targetLabelId);
-    }
-    this.selectedLabelId.set(null);
-    this.cancelLabelDeletion();
-  }
-
   protected onStageDataChangeRequested(data: TrainingData): void {
     const previousData = this.trainingData();
     if (!previousData) {
@@ -898,6 +706,21 @@ export class TrainingDataEditor implements OnChanges {
   }
 
   protected onStageValidationErrorChanged(error: TranslationMessage | null): void {
+    this.editorError.set(error);
+  }
+
+  protected onLabelDataChangeRequested(request: LabelDataChangeRequest): void {
+    const applied = this.applyTrainingDataChange(() => request.trainingData);
+    if (
+      applied &&
+      request.deletedLabel &&
+      this.editorLabelFilterId() === request.deletedLabel.id
+    ) {
+      this.editorLabelFilterId.set(request.deletedLabel.replacementId);
+    }
+  }
+
+  protected onLabelValidationErrorChanged(error: TranslationMessage | null): void {
     this.editorError.set(error);
   }
 
@@ -1123,22 +946,6 @@ export class TrainingDataEditor implements OnChanges {
       throw new Error(`The translation "${key}" must be a non-empty string.`);
     }
     return value;
-  }
-
-  private filterByQuery<T extends { label: string }>(items: T[], query: string): T[] {
-    const normalizedQuery = query.trim().toLowerCase();
-    return items.filter((item) => item.label.toLowerCase().includes(normalizedQuery));
-  }
-
-  private replaceReferenceId(ids: string[], removedId: string, replacementId: string): string[] {
-    const updatedIds: string[] = [];
-    for (const id of ids) {
-      const updatedId = id === removedId ? replacementId : id;
-      if (updatedId && !updatedIds.includes(updatedId)) {
-        updatedIds.push(updatedId);
-      }
-    }
-    return updatedIds;
   }
 
   private applyTrainingDataChange(

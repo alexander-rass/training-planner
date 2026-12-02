@@ -8,3 +8,23 @@ export function nextAvailableId(base: string, existingIds: string[]): string {
   }
   return id;
 }
+
+export function filterByQuery<T extends { label: string }>(items: T[], query: string): T[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  return items.filter((item) => item.label.toLowerCase().includes(normalizedQuery));
+}
+
+export function replaceReferenceId(
+  ids: string[],
+  removedId: string,
+  replacementId: string,
+): string[] {
+  const updatedIds: string[] = [];
+  for (const id of ids) {
+    const updatedId = id === removedId ? replacementId : id;
+    if (updatedId && !updatedIds.includes(updatedId)) {
+      updatedIds.push(updatedId);
+    }
+  }
+  return updatedIds;
+}

@@ -1,0 +1,181 @@
+<section class="label-manager-page" aria-labelledby="label-manager-heading">
+  <div class="editor-page-heading">
+    <button class="text-button" type="button" (click)="returnToHome.emit()">
+      {{ 'editor.backToOptions' | translate }}
+    </button>
+    <h3 id="label-manager-heading">{{ 'editor.labelManagementHeading' | translate }}</h3>
+  </div>
+  <div class="label-manager">
+    @if (selectedLabel()) {
+      <div class="editor-page-heading label-detail-heading">
+        <button
+          class="text-button label-back-button"
+          type="button"
+          (click)="returnToLabelList()"
+        >
+          {{ 'editor.backToLabels' | translate }}
+        </button>
+        <h4>{{ 'editor.labelDetailHeading' | translate }}</h4>
+      </div>
+    } @else {
+      <div class="editor-results-heading">
+        <p>{{ 'editor.labelManagerDescription' | translate }}</p>
+        <button class="copy-button" type="button" [disabled]="isLoading" (click)="addLabel()">
+          {{ 'editor.addLabel' | translate }}
+        </button>
+      </div>
+
+      <app-search-field
+        [label]="'editor.searchLabels' | translate"
+        [query]="labelSearchQuery()"
+        [disabled]="isLoading"
+        (queryChange)="onLabelSearchChanged($event)"
+      />
+    }
+
+    <div class="label-editor-list">
+      @for (label of filteredLabels(); track label.id) {
+        @if (selectedLabel()) {
+          <section
+            class="label-editor-row label-detail-card"
+            [attr.aria-label]="label.label"
+          >
+            <div class="label-editor-fields">
+              <label class="editor-field">
+                <span>{{ 'editor.labelName' | translate }}</span>
+                <input
+                  type="text"
+                  required
+                  [disabled]="isLoading"
+                  [value]="label.label"
+                  (change)="onLabelNameChanged(label, $event)"
+                />
+              </label>
+              <label class="editor-checkbox main-filter-label">
+                <input
+                  type="checkbox"
+                  [disabled]="isLoading"
+                  [checked]="trainingData.catalog.mainFilterLabelIds.includes(label.id)"
+                  (change)="onMainFilterLabelToggled(label, $event)"
+                />
+                <span>{{ 'editor.mainFilterLabel' | translate }}</span>
+              </label>
+              <button
+                class="text-button delete-button"
+                type="button"
+                [disabled]="isLoading"
+                (click)="requestDeleteLabel(label)"
+              >
+                {{ 'editor.deleteLabel' | translate }}
+              </button>
+            </div>
+
+            @if (pendingLabelDeletionId() === label.id) {
+              <div
+                class="label-delete-panel"
+                role="group"
+                [attr.aria-label]="'editor.deleteLabel' | translate"
+              >
+                @if (drillsUsingLabel(label.id).length > 4) {
+                  <p class="message error" role="alert">
+                    {{
+                      'editor.labelUsedMany'
+                        | translate
+                          : { label: label.label, count: drillsUsingLabel(label.id).length }
+                    }}
+                  </p>
+                  <ul>
+                    @for (drill of drillsUsingLabel(label.id).slice(0, 2); track drill.id) {
+                      <li>{{ drill.title }}</li>
+                    }
+                  </ul>
+                } @else if (drillsUsingLabel(label.id).length > 0) {
+                  <p class="message error" role="alert">
+                    {{
+                      'editor.labelUsed'
+                        | translate: { label: label.label, count: drillsUsingLabel(label.id).length }
+                    }}
+                  </p>
+                  <ul>
+                    @for (drill of drillsUsingLabel(label.id); track drill.id) {
+                      <li>{{ drill.title }}</li>
+                    }
+                  </ul>
+                } @else if (!trainingData.catalog.mainFilterLabelIds.includes(label.id)) {
+                  <p>{{ 'editor.labelUnused' | translate }}</p>
+                }
+
+                @if (trainingData.catalog.mainFilterLabelIds.includes(label.id)) {
+                  <p class="message error" role="alert">
+                    {{ 'editor.labelMainFilterUsed' | translate: { label: label.label } }}
+                  </p>
+                }
+
+                @if (
+                  drillsUsingLabel(label.id).length > 0 ||
+                  trainingData.catalog.mainFilterLabelIds.includes(label.id)
+                ) {
+                  <label class="select-control">
+                    <span>{{ 'editor.reassignLabelReferences' | translate }}</span>
+                    <select (change)="onLabelReassignmentChanged($event)">
+                      <option value="" [selected]="!labelReassignmentId()">
+                        {{ 'editor.removeLabelReferences' | translate }}
+                      </option>
+                      @for (targetLabel of trainingData.catalog.labels; track targetLabel.id) {
+                        @if (targetLabel.id !== label.id) {
+                          <option
+                            [value]="targetLabel.id"
+                            [selected]="targetLabel.id === labelReassignmentId()"
+                          >
+                            {{ targetLabel.label }}
+                          </option>
+                        }
+                      }
+                    </select>
+                  </label>
+                }
+                <p class="editor-hint">{{ 'editor.deletedLabelNotice' | translate }}</p>
+                <div class="label-delete-actions">
+                  <button
+                    class="text-button"
+                    type="button"
+                    [disabled]="isLoading"
+                    (click)="cancelLabelDeletion()"
+                  >
+                    {{ 'editor.cancelLabelDeletion' | translate }}
+                  </button>
+                  <button
+                    class="text-button delete-button"
+                    type="button"
+                    [disabled]="isLoading"
+                    (click)="confirmDeleteLabel(label)"
+                  >
+                    {{ 'editor.confirmDeleteLabel' | translate }}
+                  </button>
+                </div>
+              </div>
+            }
+          </section>
+        } @else {
+          <button
+            class="label-list-item"
+            type="button"
+            [attr.aria-label]="label.label"
+            [disabled]="isLoading"
+            (click)="selectLabel(label.id)"
+          >
+            {{ label.label }}
+          </button>
+        }
+      } @empty {
+        <p class="editor-hint">
+          {{
+            trainingData.catalog.labels.length === 0
+              ? ('editor.noLabels' | translate)
+              : ('editor.noLabelSearchMatches' | translate)
+          }}
+        </p>
+      }
+    </div>
+  </div>
+</section>
