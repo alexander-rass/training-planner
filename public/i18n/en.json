@@ -158,7 +158,6 @@
     "noLabels": "No labels are defined yet.",
     "labelManagementHeading": "Manage labels",
     "labelManagerDescription": "Labels organize drills. Main-filter labels appear as primary filters in the planner.",
-    "labelDetailHeading": "Edit label",
     "backToLabels": "Back to labels",
     "addLabel": "Add label",
     "newLabel": "New label",

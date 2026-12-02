@@ -7,7 +7,7 @@
   </div>
   <div class="label-manager">
     @if (selectedLabel()) {
-      <div class="editor-page-heading label-detail-heading">
+      <div class="editor-page-navigation">
         <button
           class="text-button label-back-button"
           type="button"
@@ -15,7 +15,6 @@
         >
           {{ 'editor.backToLabels' | translate }}
         </button>
-        <h4>{{ 'editor.labelDetailHeading' | translate }}</h4>
       </div>
     } @else {
       <div class="editor-results-heading">
