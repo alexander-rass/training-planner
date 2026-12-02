@@ -92,12 +92,27 @@ describe('App', () => {
     );
     expect(compiled.querySelector('.file-picker button')?.textContent).toContain('Datei auswählen');
     expect(compiled.querySelector('.file-name')?.textContent).toContain('Keine Datei ausgewählt');
-    expect(compiled.querySelector('.page-footer-link')?.getAttribute('href')).toBe(
-      'privacy-policy-de.html',
-    );
-    expect(compiled.querySelector('.page-footer-link')?.textContent).toContain(
+    const footerPrivacyButton = compiled.querySelector(
+      '.page-footer .toggle-privacy-policy-button',
+    ) as HTMLButtonElement;
+    expect(footerPrivacyButton.textContent).toContain('Datenschutzerklärung');
+
+    footerPrivacyButton.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('app-privacy-policy h1')?.textContent).toContain(
       'Datenschutzerklärung',
     );
+    expect(compiled.querySelector('app-privacy-policy')?.textContent).toContain('E-Mail:');
+    expect(compiled.querySelector('.page-header h1')?.hasAttribute('hidden')).toBe(true);
+    expect(
+      compiled.querySelector('.page-header .toggle-privacy-policy-button')?.textContent,
+    ).toContain('Zurück');
+    expect(document.title).toBe('Datenschutzerklärung');
+    (
+      compiled.querySelector('.page-header .toggle-privacy-policy-button') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    expect(document.title).toBe('Trainingsplaner');
 
     languageSelect.value = 'en';
     languageSelect.dispatchEvent(new Event('change'));
@@ -109,12 +124,60 @@ describe('App', () => {
     );
     expect(compiled.querySelector('.file-picker button')?.textContent).toContain('Choose file');
     expect(compiled.querySelector('.file-name')?.textContent).toContain('No file selected');
-    expect(compiled.querySelector('.page-footer-link')?.getAttribute('href')).toBe(
-      'privacy-policy-en.html',
+    expect(footerPrivacyButton.textContent).toContain('Privacy policy');
+    footerPrivacyButton.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('app-privacy-policy h1')?.textContent).toContain(
+      'Privacy policy',
     );
-    expect(compiled.querySelector('.page-footer-link')?.textContent).toContain('Privacy policy');
+    expect(compiled.querySelector('app-privacy-policy')?.textContent).toContain('Email:');
+    expect(document.title).toBe('Privacy policy');
+    (
+      compiled.querySelector('.page-header .toggle-privacy-policy-button') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
     expect(document.title).toBe('Training planner');
     expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('preserves the selected plan when returning from the inline privacy policy', async () => {
+    const fixture = await createAppFixture();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const fileInput = compiled.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(fileInput, 'files', {
+      configurable: true,
+      value: [{ name: 'pilot-data.json', text: async () => trainingDataJson }],
+    });
+    fileInput.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const slot = compiled.querySelector('.stage .slot') as HTMLElement;
+    const drillSelect = slot.querySelector('.select-control select') as HTMLSelectElement;
+    drillSelect.value = 'drill-001';
+    drillSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const modificationSelect = slot.querySelector('.modifications select') as HTMLSelectElement;
+    modificationSelect.value = 'line';
+    modificationSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    (
+      compiled.querySelector('.page-footer .toggle-privacy-policy-button') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    (
+      compiled.querySelector('.page-header .toggle-privacy-policy-button') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(
+      (compiled.querySelector('.stage .slot .select-control select') as HTMLSelectElement).value,
+    ).toBe('drill-001');
+    expect((compiled.querySelector('.modifications select') as HTMLSelectElement).value).toBe(
+      'line',
+    );
+    expect(compiled.querySelector('.message-preview')?.textContent).toContain('Stand in line');
   });
 
   it('should offer a JSON file picker', async () => {

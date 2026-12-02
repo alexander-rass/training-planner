@@ -34,9 +34,13 @@ export class App {
   protected readonly downloadError = signal<TranslationMessage | null>(null);
   protected readonly downloadNotice = signal<TranslationMessage | null>(null);
   protected showPrivacyPolicy = signal(false);
+  private readonly translatedPrivacyPolicyTitle = this.translate.translate('privacyPolicy.heading');
+
   constructor() {
     effect(() => {
-      const title = this.translatedDocumentTitle();
+      const title = this.showPrivacyPolicy()
+        ? this.translatedPrivacyPolicyTitle()
+        : this.translatedDocumentTitle();
       const language = this.currentLanguage();
       if (typeof document !== 'undefined') {
         if (typeof title === 'string') {
@@ -144,7 +148,7 @@ export class App {
     }
   }
 
-  protected togglePrivacyPolicy() {
-    this.showPrivacyPolicy.update(currentValue => !currentValue);
+  protected togglePrivacyPolicy(): void {
+    this.showPrivacyPolicy.update((currentValue) => !currentValue);
   }
 }

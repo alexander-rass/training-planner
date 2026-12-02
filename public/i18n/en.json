@@ -9,6 +9,7 @@
     "generalInformationHeader": "General Information and Data Controller",
     "generalInformation": "This application is a purely private, non-commercial web tool for planning workouts. Protecting your personal data is important to us. Below, we inform you about what data is processed for technical reasons when you use this website.",
     "controllerDescription": "Controller within the meaning of the GDPR:",
+    "emailLabel": "Email:",
     "hostingViaGitHubPagesHeader": "Hosting via GitHub Pages",
     "hostingViaGitHubPages": "This website is provided as a static web application via GitHub Pages. The service provider is GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA (or for users in the EEA: GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Netherlands). When you access this website, GitHub automatically collects so-called server log files (e.g., your IP address, browser type, operating system, referrer URL, as well as the date and time of access). This is technically necessary to deliver the website reliably and securely.",
     "hostingViaGitHubPagesListEntry1": "Legal basis: Art. 6(1)(f) GDPR (legitimate interest in the secure and error-free provision of the website).",

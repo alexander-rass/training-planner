@@ -2,7 +2,7 @@
   <header class="page-header">
     <div>
       <p class="eyebrow">{{ 'app.documentTitle' | translate }}</p>
-      <h1>{{ 'app.heading' | translate }}</h1>
+      <h1 [hidden]="showPrivacyPolicy()">{{ 'app.heading' | translate }}</h1>
     </div>
     <div class="header-actions">
       <label class="language-picker select-control">
@@ -17,14 +17,9 @@
         </select>
       </label>
       @if (showPrivacyPolicy()) {
-
-          <button
-            class="toggle-privacy-policy-button"
-            type="button"
-            (click)="togglePrivacyPolicy()"
-          >
-            {{ 'privacyPolicy.back' | translate }}
-          </button>
+        <button class="toggle-privacy-policy-button" type="button" (click)="togglePrivacyPolicy()">
+          {{ 'privacyPolicy.back' | translate }}
+        </button>
       } @else {
         <label class="select-control dataset-picker">
           <span>{{ 'datasets.label' | translate }}</span>
@@ -45,138 +40,137 @@
           </select>
         </label>
         @if (dataSource.selectedDatasetId()) {
-        <button
-          class="download-button"
-          type="button"
-          [disabled]="dataSource.isLoading()"
-          (click)="dataSource.reloadSelectedDataset()"
-        >
-          {{ 'datasets.reload' | translate }}
-        </button>
-        }
-        @if (trainingData()) {
-        <button
-          class="download-button"
-          type="button"
-          [disabled]="dataSource.isLoading()"
-          (click)="downloadJsonCopy()"
-        >
-          {{ (hasUnsavedChanges() ? 'editor.exportChanges' : 'header.downloadJson') | translate }}
-        </button>
-        <button
-          class="download-button"
-          type="button"
-          [disabled]="dataSource.isLoading()"
-          (click)="toggleDataEditor()"
-        >
-          {{ (isEditingData() ? 'editor.returnToPlanner' : 'editor.editData') | translate }}
-        </button>
-        }
-        <div class="file-picker">
-        <span>
-          {{ (dataSource.loadedFileName() ? 'header.changeData' : 'header.loadData') | translate }}
-        </span>
-        <div class="file-picker-controls">
           <button
             class="download-button"
             type="button"
             [disabled]="dataSource.isLoading()"
-            (click)="fileInput.click()"
+            (click)="dataSource.reloadSelectedDataset()"
           >
-            {{ 'header.chooseFile' | translate }}
+            {{ 'datasets.reload' | translate }}
           </button>
-          <input
-            #fileInput
-            type="file"
-            accept=".json,application/json"
-            hidden
+        }
+        @if (trainingData()) {
+          <button
+            class="download-button"
+            type="button"
             [disabled]="dataSource.isLoading()"
-            (change)="dataSource.onFileSelected($event)"
-          />
-          <span class="file-name" aria-live="polite">
-            {{ dataSource.selectedLocalFileName() ?? ('header.noFileSelected' | translate) }}
+            (click)="downloadJsonCopy()"
+          >
+            {{ (hasUnsavedChanges() ? 'editor.exportChanges' : 'header.downloadJson') | translate }}
+          </button>
+          <button
+            class="download-button"
+            type="button"
+            [disabled]="dataSource.isLoading()"
+            (click)="toggleDataEditor()"
+          >
+            {{ (isEditingData() ? 'editor.returnToPlanner' : 'editor.editData') | translate }}
+          </button>
+        }
+        <div class="file-picker">
+          <span>
+            {{
+              (dataSource.loadedFileName() ? 'header.changeData' : 'header.loadData') | translate
+            }}
           </span>
-        </div>
+          <div class="file-picker-controls">
+            <button
+              class="download-button"
+              type="button"
+              [disabled]="dataSource.isLoading()"
+              (click)="fileInput.click()"
+            >
+              {{ 'header.chooseFile' | translate }}
+            </button>
+            <input
+              #fileInput
+              type="file"
+              accept=".json,application/json"
+              hidden
+              [disabled]="dataSource.isLoading()"
+              (change)="dataSource.onFileSelected($event)"
+            />
+            <span class="file-name" aria-live="polite">
+              {{ dataSource.selectedLocalFileName() ?? ('header.noFileSelected' | translate) }}
+            </span>
+          </div>
         </div>
       }
     </div>
   </header>
+  <div [hidden]="showPrivacyPolicy()">
+    @if (dataSource.datasetCatalogError(); as error) {
+      <p class="message error" role="alert">{{ error.key | translate: error.params }}</p>
+    }
+
+    @if (dataSource.isLoading()) {
+      <p class="message loading" role="status">{{ 'status.readingFile' | translate }}</p>
+    }
+
+    @if (dataSource.loadError(); as error) {
+      <div class="message error" role="alert">
+        <strong>{{ 'errors.loadTitle' | translate }}</strong>
+        <p>{{ error.key | translate: error.params }}</p>
+        @if (error.detail; as detail) {
+          <p>{{ detail.key | translate: detail.params }}</p>
+        }
+        @if (trainingData(); as loadedData) {
+          <p>
+            {{ 'errors.previousFileActive' | translate: { fileName: dataSource.loadedFileName() } }}
+          </p>
+        }
+      </div>
+    }
+
+    @if (downloadError(); as error) {
+      <div class="message error" role="alert">
+        <p>{{ error.key | translate: error.params }}</p>
+        @if (error.detail; as detail) {
+          <p>{{ detail.key | translate: detail.params }}</p>
+        }
+      </div>
+    }
+
+    @if (downloadNotice(); as notice) {
+      <p class="message loading download-status" role="status">
+        {{ notice.key | translate: notice.params }}
+      </p>
+    }
+
+    @if (languageError(); as error) {
+      <p class="message error" role="alert">{{ error.key | translate: error.params }}</p>
+    }
+
+    @if (trainingData()) {
+      <app-training-data-editor
+        [isEditing]="isEditingData()"
+        [isLoading]="dataSource.isLoading()"
+        [resetToken]="dataSource.dataRevision()"
+        (dataChanged)="onTrainingDataEdited($event)"
+      />
+      <app-training-plan-view
+        [isVisible]="!isEditingData()"
+        [resetToken]="dataSource.dataRevision()"
+        [dataChangeToken]="planDataChangeToken()"
+        [modificationSelectionMapping]="modificationSelectionMapping()"
+      />
+    } @else if (!dataSource.loadError() && !dataSource.isLoading()) {
+      <section class="welcome">
+        <h2>{{ 'welcome.heading' | translate }}</h2>
+        <p>{{ 'welcome.description' | translate }}</p>
+        <button class="download-button" type="button" (click)="dataSource.createBlankDataset()">
+          {{ 'welcome.createBlankDataset' | translate }}
+        </button>
+      </section>
+    }
+
+    <footer class="page-footer">
+      <button class="toggle-privacy-policy-button" type="button" (click)="togglePrivacyPolicy()">
+        {{ 'footer.privacyPolicy' | translate }}
+      </button>
+    </footer>
+  </div>
   @if (showPrivacyPolicy()) {
     <app-privacy-policy />
-  } @else {
-  @if (dataSource.datasetCatalogError(); as error) {
-    <p class="message error" role="alert">{{ error.key | translate: error.params }}</p>
-  }
-
-  @if (dataSource.isLoading()) {
-    <p class="message loading" role="status">{{ 'status.readingFile' | translate }}</p>
-  }
-
-  @if (dataSource.loadError(); as error) {
-    <div class="message error" role="alert">
-      <strong>{{ 'errors.loadTitle' | translate }}</strong>
-      <p>{{ error.key | translate: error.params }}</p>
-      @if (error.detail; as detail) {
-        <p>{{ detail.key | translate: detail.params }}</p>
-      }
-      @if (trainingData(); as loadedData) {
-        <p>
-          {{ 'errors.previousFileActive' | translate: { fileName: dataSource.loadedFileName() } }}
-        </p>
-      }
-    </div>
-  }
-
-  @if (downloadError(); as error) {
-    <div class="message error" role="alert">
-      <p>{{ error.key | translate: error.params }}</p>
-      @if (error.detail; as detail) {
-        <p>{{ detail.key | translate: detail.params }}</p>
-      }
-    </div>
-  }
-
-  @if (downloadNotice(); as notice) {
-    <p class="message loading download-status" role="status">
-      {{ notice.key | translate: notice.params }}
-    </p>
-  }
-
-  @if (languageError(); as error) {
-    <p class="message error" role="alert">{{ error.key | translate: error.params }}</p>
-  }
-
-  @if (trainingData()) {
-    <app-training-data-editor
-      [isEditing]="isEditingData()"
-      [isLoading]="dataSource.isLoading()"
-      [resetToken]="dataSource.dataRevision()"
-      (dataChanged)="onTrainingDataEdited($event)"
-    />
-    <app-training-plan-view
-      [isVisible]="!isEditingData()"
-      [resetToken]="dataSource.dataRevision()"
-      [dataChangeToken]="planDataChangeToken()"
-      [modificationSelectionMapping]="modificationSelectionMapping()"
-    />
-  } @else if (!dataSource.loadError() && !dataSource.isLoading()) {
-    <section class="welcome">
-      <h2>{{ 'welcome.heading' | translate }}</h2>
-      <p>{{ 'welcome.description' | translate }}</p>
-      <button class="download-button" type="button" (click)="dataSource.createBlankDataset()">
-        {{ 'welcome.createBlankDataset' | translate }}
-      </button>
-    </section>
-  }
-
-  <footer class="page-footer">
-    <button
-      class="toggle-privacy-policy-button"
-      type="button"
-      (click)="togglePrivacyPolicy()"
-    >
-      {{ 'footer.privacyPolicy' | translate }}
-    </button>
-  </footer>
   }
 </main>
