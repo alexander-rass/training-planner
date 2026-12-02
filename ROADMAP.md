@@ -48,13 +48,13 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 Before adding more editing features, reduce the size and coupling of the editor. The main pressure points are the combined navigation, drill editing, stage and label managers, and modification/option management in [`training-data-editor.ts`](./src/app/training-data-editor.ts) and its large template. The feature tests and app integration tests have also grown into large files.
 
-Refactor in small, behavior-preserving steps:
+Refactor one vertical slice at a time, moving a screen's template, local state, handlers, and focused tests together:
 
-1. Split the editor into a small hub/shell and focused screens or components for drills, stages, labels, and modifications. Keep the modification list/search and detail screen together initially; split them further only if their state grows.
-2. Keep validation centralized through `TrainingDataStore`. Let feature components own their local UI state and report successful edits to the shell rather than duplicating validation and error handling.
-3. Move modification-selection reconciliation and option mapping into a focused helper with independent tests. Preserve valid plan selections when possible and clear invalid ones.
-4. Split the large editor and app spec files by feature, leaving app-level tests for a smaller set of cross-feature flows.
-5. Revisit stylesheet boundaries after the component structure is clear. Editor styles currently live mostly in the global stylesheet; account for Angular style scoping when moving them.
+1. Define the shell/screen boundary. The shell keeps dataset-wide state, navigation, error display, and the single validated update path through `TrainingDataStore`. Screens own local UI state and emit typed change requests; preserve the app-level event that passes modification-selection mappings to the planner.
+2. Extract Stages as the first vertical slice. Keep stage edits, deletion/reassignment behavior, and focused tests together; retain app tests for cross-feature effects such as plan updates.
+3. Extract Labels, Modifications, and Drills as separate increments. Keep the modification list, detail, option editing, and mapping flows together. Keep drill search and detail together so search filters survive returning from a drill. Move focused tests with each screen and leave `app.spec.ts` focused on integration flows.
+4. Move modification-selection mapping and reconciliation into a pure helper with independent tests. The behavior currently crosses the editor and plan view; preserve valid selections where possible and clear invalid ones.
+5. Revisit shared presentation and styles after the screen boundaries stabilize. The affected-drill summaries in deletion flows may justify a small presentational component, but keep entity-specific reassignment behavior in its screen rather than creating a generic manager. Editor styles currently live mostly in the global stylesheet; account for Angular style scoping when moving them.
 
 Use the Playwright smoke tests as a user-visible safety net while preserving the existing unit and integration coverage. Avoid a big-bang rewrite.
 
