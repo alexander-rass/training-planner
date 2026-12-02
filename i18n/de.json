@@ -9,6 +9,7 @@
     "generalInformationHeader": "Allgemeine Hinweise und Verantwortlicher",
     "generalInformation": "Diese Anwendung ist ein rein privates, nicht-kommerzielles Web-Tool zur Trainingsplanung. Der Schutz Ihrer persönlichen Daten ist uns ein wichtiges Anliegen. Nachfolgend informieren wir Sie darüber, welche Daten bei der Nutzung dieser Website technisch bedingt verarbeitet werden.",
     "controllerDescription": "Verantwortlicher im Sinne der DSGVO:",
+    "emailLabel": "E-Mail:",
     "hostingViaGitHubPagesHeader": "Hosting über GitHub Pages",
     "hostingViaGitHubPages": "Diese Website wird als statische Webanwendung über GitHub Pages bereitgestellt. Anbieter ist die GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA (bzw. für Nutzer im EWR: GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande). Beim Aufruf der Seite erfasst GitHub automatisch sogenannte Server-Logfiles (z. B. Ihre IP-Adresse, Browsertyp, Betriebssystem, Referrer-URL sowie Datum und Uhrzeit des Zugriffs). Dies ist technisch erforderlich, um die Website stabil und sicher auszuliefern.",
     "hostingViaGitHubPagesListEntry1": "Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der sicheren und fehlerfreien Bereitstellung der Website).",
