@@ -1,0 +1,155 @@
+<section class="stage-manager-page" aria-labelledby="stage-manager-heading">
+  <div class="editor-page-heading">
+    <button class="text-button" type="button" (click)="returnToHome.emit()">
+      {{ 'editor.backToOptions' | translate }}
+    </button>
+    <h3 id="stage-manager-heading">{{ 'editor.stageManagementHeading' | translate }}</h3>
+  </div>
+  <div class="stage-manager">
+    <div class="editor-results-heading">
+      <p>{{ 'editor.stageManagerDescription' | translate }}</p>
+      <button class="copy-button" type="button" [disabled]="isLoading" (click)="addStage()">
+        {{ 'editor.addStage' | translate }}
+      </button>
+    </div>
+
+    <div class="stage-editor-list">
+      @for (stage of stages(); track stage.id; let index = $index) {
+        <section class="stage-editor-row" [attr.aria-label]="stage.label">
+          <div class="stage-editor-fields">
+            <label class="editor-field">
+              <span>{{ 'editor.stageName' | translate }}</span>
+              <input
+                type="text"
+                required
+                [disabled]="isLoading"
+                [value]="stage.label"
+                (change)="onStageLabelChanged(stage, $event)"
+              />
+            </label>
+            <label class="editor-field">
+              <span>{{ 'editor.defaultDrillCount' | translate }}</span>
+              <input
+                type="number"
+                min="0"
+                [max]="maxDrillCount"
+                step="1"
+                [disabled]="isLoading"
+                [value]="stage.defaultDrillCount"
+                (change)="onStageDefaultDrillCountChanged(stage, $event)"
+              />
+            </label>
+          </div>
+
+          <div class="stage-order-controls">
+            <span>{{ 'editor.stagePosition' | translate: { order: stage.order } }}</span>
+            <button
+              class="text-button"
+              type="button"
+              [disabled]="isLoading || index === 0"
+              [attr.aria-label]="'editor.moveStageEarlier' | translate: { label: stage.label }"
+              (click)="moveStage(stage.id, -1)"
+            >
+              {{ 'editor.moveEarlier' | translate }}
+            </button>
+            <button
+              class="text-button"
+              type="button"
+              [disabled]="isLoading || index === stages().length - 1"
+              [attr.aria-label]="'editor.moveStageLater' | translate: { label: stage.label }"
+              (click)="moveStage(stage.id, 1)"
+            >
+              {{ 'editor.moveLater' | translate }}
+            </button>
+            <button
+              class="text-button delete-button"
+              type="button"
+              [disabled]="isLoading"
+              (click)="requestDeleteStage(stage)"
+            >
+              {{ 'editor.deleteStage' | translate }}
+            </button>
+          </div>
+
+          @if (pendingStageDeletionId() === stage.id) {
+            <div
+              class="stage-delete-panel"
+              role="group"
+              [attr.aria-label]="'editor.deleteStage' | translate"
+            >
+              @if (drillsUsingStage(stage.id).length > 4) {
+                <p class="message error" role="alert">
+                  {{
+                    'editor.stageUsedMany'
+                      | translate: { label: stage.label, count: drillsUsingStage(stage.id).length }
+                  }}
+                </p>
+                <ul>
+                  @for (drill of drillsUsingStage(stage.id).slice(0, 2); track drill.id) {
+                    <li>{{ drill.title }}</li>
+                  }
+                </ul>
+              } @else if (drillsUsingStage(stage.id).length > 0) {
+                <p class="message error" role="alert">
+                  {{
+                    'editor.stageUsed'
+                      | translate: { label: stage.label, count: drillsUsingStage(stage.id).length }
+                  }}
+                </p>
+                <ul>
+                  @for (drill of drillsUsingStage(stage.id); track drill.id) {
+                    <li>{{ drill.title }}</li>
+                  }
+                </ul>
+              } @else {
+                <p>{{ 'editor.stageUnused' | translate }}</p>
+              }
+
+              @if (drillsUsingStage(stage.id).length > 0) {
+                <label class="select-control">
+                  <span>{{ 'editor.reassignStageDrills' | translate }}</span>
+                  <select (change)="onStageReassignmentChanged($event)">
+                    <option value="" [selected]="!stageReassignmentId()">
+                      {{ 'editor.leaveDrillsUnassigned' | translate }}
+                    </option>
+                    @for (targetStage of stages(); track targetStage.id) {
+                      @if (targetStage.id !== stage.id) {
+                        <option
+                          [value]="targetStage.id"
+                          [selected]="targetStage.id === stageReassignmentId()"
+                        >
+                          {{ targetStage.label }}
+                        </option>
+                      }
+                    }
+                  </select>
+                </label>
+              }
+              <p class="editor-hint">{{ 'editor.deletedStagePlanNotice' | translate }}</p>
+              <div class="stage-delete-actions">
+                <button
+                  class="text-button"
+                  type="button"
+                  [disabled]="isLoading"
+                  (click)="cancelStageDeletion()"
+                >
+                  {{ 'editor.cancelStageDeletion' | translate }}
+                </button>
+                <button
+                  class="text-button delete-button"
+                  type="button"
+                  [disabled]="isLoading"
+                  (click)="confirmDeleteStage(stage)"
+                >
+                  {{ 'editor.confirmDeleteStage' | translate }}
+                </button>
+              </div>
+            </div>
+          }
+        </section>
+      } @empty {
+        <p class="editor-hint">{{ 'editor.noStages' | translate }}</p>
+      }
+    </div>
+  </div>
+</section>

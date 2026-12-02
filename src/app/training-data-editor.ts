@@ -10,10 +10,10 @@ import {
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MarkdownDescriptionEditor } from './markdown-description-editor';
+import { nextAvailableId } from './editor-utils';
 import {
   Drill,
   LabelDefinition,
-  MAX_DRILL_COUNT_PER_STAGE,
   ModificationDefinition,
   StageDefinition,
   TrainingData,
@@ -21,13 +21,14 @@ import {
 } from './training-data';
 import { ModificationSelectionMapping } from './training-plan';
 import { TrainingDataStore } from './training-data-store';
+import { TrainingDataStagesEditor } from './training-data-stages-editor';
 import { TranslationMessage } from './translation-message';
 
 type EditorSection = 'home' | 'drills' | 'stages' | 'labels' | 'modifications';
 
 @Component({
   selector: 'app-training-data-editor',
-  imports: [MarkdownDescriptionEditor, TranslatePipe],
+  imports: [MarkdownDescriptionEditor, TrainingDataStagesEditor, TranslatePipe],
   templateUrl: './training-data-editor.html',
 })
 export class TrainingDataEditor implements OnChanges {
@@ -41,7 +42,6 @@ export class TrainingDataEditor implements OnChanges {
 
   protected readonly trainingData = this.trainingDataStore.trainingData;
   protected readonly hasUnsavedChanges = this.trainingDataStore.hasUnsavedChanges;
-  protected readonly maxDrillCount = MAX_DRILL_COUNT_PER_STAGE;
   protected readonly selectedEditorDrillId = signal<string | null>(null);
   protected readonly editorSection = signal<EditorSection>('home');
   protected readonly editorSearchQuery = signal('');
@@ -50,8 +50,6 @@ export class TrainingDataEditor implements OnChanges {
   protected readonly editorStageFilterId = signal('');
   protected readonly editorLabelFilterId = signal('');
   protected readonly editorError = signal<TranslationMessage | null>(null);
-  protected readonly pendingStageDeletionId = signal<string | null>(null);
-  protected readonly stageReassignmentId = signal('');
   protected readonly pendingLabelDeletionId = signal<string | null>(null);
   protected readonly labelReassignmentId = signal('');
   protected readonly pendingModificationDeletionId = signal<string | null>(null);
@@ -73,7 +71,6 @@ export class TrainingDataEditor implements OnChanges {
       this.editorStageFilterId.set('');
       this.editorLabelFilterId.set('');
       this.editorError.set(null);
-      this.cancelStageDeletion();
       this.cancelLabelDeletion();
       this.cancelModificationDeletion();
       this.cancelOptionDeletion();
@@ -81,7 +78,6 @@ export class TrainingDataEditor implements OnChanges {
       this.editorSection.set('home');
       this.selectedEditorDrillId.set(null);
       this.selectedModificationId.set(null);
-      this.cancelStageDeletion();
       this.cancelLabelDeletion();
       this.cancelModificationDeletion();
       this.cancelOptionDeletion();
@@ -231,9 +227,6 @@ export class TrainingDataEditor implements OnChanges {
     this.editorError.set(null);
     this.selectedEditorDrillId.set(null);
     this.editorSection.set(section);
-    if (section !== 'stages') {
-      this.cancelStageDeletion();
-    }
     if (section !== 'labels') {
       this.cancelLabelDeletion();
     }
@@ -247,7 +240,6 @@ export class TrainingDataEditor implements OnChanges {
   protected returnToEditorHome(): void {
     this.editorSection.set('home');
     this.selectedEditorDrillId.set(null);
-    this.cancelStageDeletion();
     this.cancelLabelDeletion();
     this.cancelModificationDeletion();
     this.cancelOptionDeletion();
@@ -262,11 +254,11 @@ export class TrainingDataEditor implements OnChanges {
 
     const label = this.translatedString('editor.newModification');
     const optionLabel = this.translatedString('editor.newModificationOption');
-    const id = this.nextAvailableId(
+    const id = nextAvailableId(
       'new-modification',
       data.catalog.modifications.map((item) => item.id),
     );
-    const optionId = this.nextAvailableId('new-option', []);
+    const optionId = nextAvailableId('new-option', []);
     const applied = this.applyTrainingDataChange((current) => ({
       ...current,
       catalog: {
@@ -305,7 +297,7 @@ export class TrainingDataEditor implements OnChanges {
     }
 
     const label = this.translatedString('editor.newModificationOption');
-    const optionId = this.nextAvailableId(
+    const optionId = nextAvailableId(
       'new-option',
       modification.options.map((option) => option.id),
     );
@@ -743,167 +735,23 @@ export class TrainingDataEditor implements OnChanges {
     this.cancelLabelDeletion();
   }
 
-  protected addStage(): void {
-    const data = this.trainingData();
-    if (!data || this.isLoading) {
+  protected onStageDataChangeRequested(data: TrainingData): void {
+    const previousData = this.trainingData();
+    if (!previousData) {
       return;
     }
 
-    const label = this.translate.instant('editor.newStageLabel');
-    if (typeof label !== 'string') {
-      throw new Error('The new stage label must be a string.');
-    }
-
-    const stages = this.stages().map((stage, index) => ({ ...stage, order: index + 1 }));
-    const existingIds = new Set(stages.map((stage) => stage.id));
-    let id = 'new-stage';
-    let suffix = 2;
-    while (existingIds.has(id)) {
-      id = `new-stage-${suffix}`;
-      suffix += 1;
-    }
-
-    this.applyTrainingDataChange((current) => ({
-      ...current,
-      catalog: {
-        ...current.catalog,
-        stages: [...stages, { id, label, order: stages.length + 1, defaultDrillCount: 1 }],
-      },
-    }));
-  }
-
-  protected onStageLabelChanged(stage: StageDefinition, event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-    if (input.value.trim().length === 0) {
-      input.value = stage.label;
-      this.editorError.set({ key: 'editor.stageLabelRequired' });
-      return;
-    }
-    if (!this.updateStage(stage.id, (current) => ({ ...current, label: input.value }))) {
-      input.value = stage.label;
-    }
-  }
-
-  protected onStageDefaultDrillCountChanged(stage: StageDefinition, event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-
-    const count = Number(input.value);
-    if (
-      !input.value.trim() ||
-      !Number.isSafeInteger(count) ||
-      count < 0 ||
-      count > MAX_DRILL_COUNT_PER_STAGE
-    ) {
-      input.value = String(stage.defaultDrillCount);
-      this.editorError.set({
-        key: 'editor.invalidStageDrillCount',
-        params: { max: MAX_DRILL_COUNT_PER_STAGE },
-      });
-      return;
-    }
-    if (!this.updateStage(stage.id, (current) => ({ ...current, defaultDrillCount: count }))) {
-      input.value = String(stage.defaultDrillCount);
-    }
-  }
-
-  protected moveStage(stageId: string, direction: -1 | 1): void {
-    const stages = this.stages();
-    const index = stages.findIndex((stage) => stage.id === stageId);
-    const destination = index + direction;
-    if (index < 0 || destination < 0 || destination >= stages.length || this.isLoading) {
-      return;
-    }
-
-    [stages[index], stages[destination]] = [stages[destination], stages[index]];
-    const reorderedStages = stages.map((stage, order) => ({ ...stage, order: order + 1 }));
-    this.applyTrainingDataChange((data) => ({
-      ...data,
-      catalog: { ...data.catalog, stages: reorderedStages },
-    }));
-  }
-
-  protected drillsUsingStage(stageId: string): Drill[] {
-    return (
-      this.trainingData()?.drills.filter((drill) => drill.availableStageIds.includes(stageId)) ?? []
+    const removedStage = previousData.catalog.stages.find(
+      (stage) => !data.catalog.stages.some((candidate) => candidate.id === stage.id),
     );
-  }
-
-  protected requestDeleteStage(stage: StageDefinition): void {
-    if (this.isLoading) {
-      return;
-    }
-    this.editorError.set(null);
-    this.pendingStageDeletionId.set(stage.id);
-    this.stageReassignmentId.set('');
-  }
-
-  protected onStageReassignmentChanged(event: Event): void {
-    const select = event.target;
-    if (!(select instanceof HTMLSelectElement)) {
-      return;
-    }
-
-    const stageId = this.pendingStageDeletionId();
-    const validTarget =
-      !select.value ||
-      this.trainingData()?.catalog.stages.some(
-        (stage) => stage.id === select.value && stage.id !== stageId,
-      );
-    if (validTarget) {
-      this.stageReassignmentId.set(select.value);
-    } else {
-      select.value = this.stageReassignmentId();
-    }
-  }
-
-  protected cancelStageDeletion(): void {
-    this.pendingStageDeletionId.set(null);
-    this.stageReassignmentId.set('');
-  }
-
-  protected confirmDeleteStage(stage: StageDefinition): void {
-    if (this.pendingStageDeletionId() !== stage.id || this.isLoading) {
-      return;
-    }
-
-    const targetStageId = this.stageReassignmentId();
-    const remainingStages = this.stages()
-      .filter((candidate) => candidate.id !== stage.id)
-      .map((candidate, index) => ({ ...candidate, order: index + 1 }));
-    if (targetStageId && !remainingStages.some((candidate) => candidate.id === targetStageId)) {
-      this.editorError.set({ key: 'editor.stageReassignmentUnavailable' });
-      return;
-    }
-
-    const applied = this.applyTrainingDataChange((data) => ({
-      ...data,
-      catalog: { ...data.catalog, stages: remainingStages },
-      drills: data.drills.map((drill) => {
-        if (!drill.availableStageIds.includes(stage.id)) {
-          return drill;
-        }
-
-        const availableStageIds = drill.availableStageIds.filter((id) => id !== stage.id);
-        if (targetStageId && !availableStageIds.includes(targetStageId)) {
-          availableStageIds.push(targetStageId);
-        }
-        return { ...drill, availableStageIds };
-      }),
-    }));
-    if (!applied) {
-      return;
-    }
-
-    if (this.editorStageFilterId() === stage.id) {
+    const applied = this.applyTrainingDataChange(() => data);
+    if (applied && removedStage && this.editorStageFilterId() === removedStage.id) {
       this.editorStageFilterId.set('');
     }
-    this.cancelStageDeletion();
+  }
+
+  protected onStageValidationErrorChanged(error: TranslationMessage | null): void {
+    this.editorError.set(error);
   }
 
   protected returnToDrillSearch(): void {
@@ -1119,19 +967,6 @@ export class TrainingDataEditor implements OnChanges {
     }));
   }
 
-  private updateStage(
-    stageId: string,
-    update: (stage: StageDefinition) => StageDefinition,
-  ): boolean {
-    return this.applyTrainingDataChange((data) => ({
-      ...data,
-      catalog: {
-        ...data.catalog,
-        stages: data.catalog.stages.map((stage) => (stage.id === stageId ? update(stage) : stage)),
-      },
-    }));
-  }
-
   private updateModification(
     modificationId: string,
     update: (modification: ModificationDefinition) => ModificationDefinition,
@@ -1153,17 +988,6 @@ export class TrainingDataEditor implements OnChanges {
       throw new Error(`The translation "${key}" must be a non-empty string.`);
     }
     return value;
-  }
-
-  private nextAvailableId(base: string, existingIds: string[]): string {
-    const ids = new Set(existingIds);
-    let id = base;
-    let suffix = 2;
-    while (ids.has(id)) {
-      id = `${base}-${suffix}`;
-      suffix += 1;
-    }
-    return id;
   }
 
   private replaceReferenceId(ids: string[], removedId: string, replacementId: string): string[] {
