@@ -34,6 +34,7 @@ Implemented:
 - Extracted modification-selection reconciliation into a pure helper with focused tests. The plan view continues to preserve valid choices, apply modification/option mappings, and clear selections that are no longer valid.
 - Extracted duplicated drill label/modification assignment UI into a shared, focused assignment component. It preserves one-open-picker behavior and focused component coverage.
 - Separated editable DOM-to-Markdown serialization into a pure module with direct serializer tests. The Markdown description editor retains contenteditable, formatting, and selection state.
+- Split app-level integration coverage into core, data-loading/replacement, and editor-to-plan workflow specs, with shared fixture setup.
 
 Important current constraints:
 
@@ -56,8 +57,7 @@ The screen-level style migration is complete. Component-owned editor styles live
 
 The whole-project review found these concrete refactoring opportunities, ordered by payoff:
 
-1. Split [`app.spec.ts`](./src/app/app.spec.ts) by integration workflow. At over 1,000 lines it covers language/privacy, data loading and replacement, export, and editor-to-plan behavior. Share its fixture helpers rather than duplicating TestBed setup, and retain only cross-component behavior in these app-level tests.
-2. Review the stage-plan reconciliation method in [`training-plan-view.ts`](./src/app/training-plan-view.ts). It coordinates plan resizing, stage/drill validity, label-filter cleanup, and modification-selection mapping. If it can be expressed as a pure transformation without awkward dependencies, extract it with focused tests as a follow-up to the existing modification-selection helper.
+1. Review the stage-plan reconciliation method in [`training-plan-view.ts`](./src/app/training-plan-view.ts). It coordinates plan resizing, stage/drill validity, label-filter cleanup, and modification-selection mapping. If it can be expressed as a pure transformation without awkward dependencies, extract it with focused tests as a follow-up to the existing modification-selection helper.
 
 Avoid splitting files just to reduce line counts: [`training-data.ts`](./src/app/training-data.ts) is a cohesive schema-validation gateway, and the Modifications screen's option mapping and deletion flows share state that should not be separated without a clear boundary. Keep each refactor behavior-preserving and independently verifiable.
 
