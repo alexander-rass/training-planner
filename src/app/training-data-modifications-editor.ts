@@ -25,6 +25,7 @@ export interface ModificationDataChangeRequest {
   selector: 'app-training-data-modifications-editor',
   imports: [AffectedDrillsSummary, SearchField, TranslatePipe],
   templateUrl: './training-data-modifications-editor.html',
+  styleUrl: './training-data-modifications-editor.css',
 })
 export class TrainingDataModificationsEditor implements OnChanges {
   private readonly translate = inject(TranslateService);

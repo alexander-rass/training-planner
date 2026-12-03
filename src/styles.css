@@ -246,13 +246,6 @@ app-root .modification-detail-page {
   min-width: 0;
 }
 
-app-root .modification-browser-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 0.75rem;
-}
-
 app-root app-search-field {
   display: block;
   min-width: 0;
@@ -775,10 +768,6 @@ app-root .delete-button {
     justify-content: flex-start;
   }
 
-  app-root .modification-browser-controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   app-root .editor-browser-filters,
   app-root .editor-choice-group,
   app-root .modification-options,
@@ -799,7 +788,6 @@ app-root .delete-button {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  app-root .modification-browser-controls,
   app-root .editor-browser-filters {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -847,10 +835,6 @@ app-root .delete-button {
   app-root .label-manager > .editor-results-heading {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  app-root .modification-browser-controls {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   app-root .main-filter-label {
