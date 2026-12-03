@@ -32,6 +32,8 @@ Implemented:
 - Extracted the Modifications manager into its own screen component. It emits typed data-change requests, including plan-selection mappings, while the editor shell retains the single validated update path; focused tests live with the screen, with planner mapping integration coverage retained at the app level.
 - Extracted the Drills screen, including search, detail editing, coaching points, and searchable label/modification assignment. Drill changes use the shell's validated update path; focused tests live with the screen, while the shell retains filter values across navigation and retargets filters when stages or labels are deleted.
 - Extracted modification-selection reconciliation into a pure helper with focused tests. The plan view continues to preserve valid choices, apply modification/option mappings, and clear selections that are no longer valid.
+- Extracted duplicated drill label/modification assignment UI into a shared, focused assignment component. It preserves one-open-picker behavior and focused component coverage.
+- Separated editable DOM-to-Markdown serialization into a pure module with direct serializer tests. The Markdown description editor retains contenteditable, formatting, and selection state.
 
 Important current constraints:
 
@@ -54,10 +56,8 @@ The screen-level style migration is complete. Component-owned editor styles live
 
 The whole-project review found these concrete refactoring opportunities, ordered by payoff:
 
-1. Reduce duplicated drill-assignment UI in [`training-data-drills-editor.html`](./src/app/training-data-drills-editor.html) and its component. Label and modification assignments repeat the assigned list, searchable picker, empty states, and add/remove flow. Consider a focused shared assignment component; keep domain updates and label/modification-specific messages in the screen, and preserve the behavior that only one picker is open at a time.
-2. Separate Markdown serialization from the editor UI. [`markdown-description-editor.ts`](./src/app/markdown-description-editor.ts) combines selection/formatting state with the pure DOM-to-Markdown serializer, and serializer tests currently live in the Drills component spec. Move serialization to a small pure module with direct tests; leave contenteditable and selection handling in the component.
-3. Split [`app.spec.ts`](./src/app/app.spec.ts) by integration workflow. At over 1,000 lines it covers language/privacy, data loading and replacement, export, and editor-to-plan behavior. Share its fixture helpers rather than duplicating TestBed setup, and retain only cross-component behavior in these app-level tests.
-4. Review the stage-plan reconciliation method in [`training-plan-view.ts`](./src/app/training-plan-view.ts). It coordinates plan resizing, stage/drill validity, label-filter cleanup, and modification-selection mapping. If it can be expressed as a pure transformation without awkward dependencies, extract it with focused tests as a follow-up to the existing modification-selection helper.
+1. Split [`app.spec.ts`](./src/app/app.spec.ts) by integration workflow. At over 1,000 lines it covers language/privacy, data loading and replacement, export, and editor-to-plan behavior. Share its fixture helpers rather than duplicating TestBed setup, and retain only cross-component behavior in these app-level tests.
+2. Review the stage-plan reconciliation method in [`training-plan-view.ts`](./src/app/training-plan-view.ts). It coordinates plan resizing, stage/drill validity, label-filter cleanup, and modification-selection mapping. If it can be expressed as a pure transformation without awkward dependencies, extract it with focused tests as a follow-up to the existing modification-selection helper.
 
 Avoid splitting files just to reduce line counts: [`training-data.ts`](./src/app/training-data.ts) is a cohesive schema-validation gateway, and the Modifications screen's option mapping and deletion flows share state that should not be separated without a clear boundary. Keep each refactor behavior-preserving and independently verifiable.
 
