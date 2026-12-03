@@ -1,7 +1,9 @@
-import { parseTrainingData } from './training-data';
+import { Drill, ModificationDefinition, parseTrainingData } from './training-data';
 import {
   formatWhatsAppPlan,
+  ModificationSelectionMapping,
   markdownToWhatsApp,
+  reconcileModificationSelections,
   StagePlan,
   whatsAppToMarkdown,
 } from './training-plan';
@@ -89,6 +91,115 @@ describe('formatWhatsAppPlan', () => {
     expect(formatWhatsAppPlan(data, plans, 'Coaching points')).toBe(
       '*Warm-up*\n\n*Main part*\n\n*Game*',
     );
+  });
+});
+
+describe('reconcileModificationSelections', () => {
+  const sourceModification: ModificationDefinition = {
+    id: 'source',
+    label: 'Source',
+    type: 'single-select',
+    options: [
+      { id: 'source-option', label: 'Source option' },
+      { id: 'source-other', label: 'Other source option' },
+    ],
+  };
+  const targetModification: ModificationDefinition = {
+    id: 'target',
+    label: 'Target',
+    type: 'single-select',
+    options: [
+      { id: 'target-option', label: 'Target option' },
+      { id: 'target-existing', label: 'Existing target option' },
+    ],
+  };
+  const availableDrill: Drill = {
+    id: 'test-drill',
+    title: 'Test drill',
+    availableStageIds: ['warmup'],
+    labelIds: [],
+    descriptionMarkdown: '',
+    modificationIds: ['source', 'target'],
+  };
+
+  it('keeps only selections that still reference available modifications and options', () => {
+    expect(
+      reconcileModificationSelections(
+        {
+          source: 'source-option',
+          target: 'missing-option',
+          removed: 'removed-option',
+        },
+        availableDrill,
+        [sourceModification, targetModification],
+      ),
+    ).toEqual({ source: 'source-option' });
+  });
+
+  it('maps a deleted modification and its selected option to the replacement', () => {
+    const drill = { ...availableDrill, modificationIds: ['target'] };
+    const mapping: ModificationSelectionMapping = {
+      source: {
+        targetModificationId: 'target',
+        optionIds: { 'source-option': 'target-option' },
+      },
+    };
+
+    expect(
+      reconcileModificationSelections(
+        { source: 'source-option' },
+        drill,
+        [targetModification],
+        mapping,
+      ),
+    ).toEqual({ target: 'target-option' });
+  });
+
+  it('keeps an existing target choice when a reassigned choice would collide with it', () => {
+    const mapping: ModificationSelectionMapping = {
+      source: {
+        targetModificationId: 'target',
+        optionIds: { 'source-option': 'target-option' },
+      },
+    };
+
+    expect(
+      reconcileModificationSelections(
+        { source: 'source-option', target: 'target-existing' },
+        availableDrill,
+        [sourceModification, targetModification],
+        mapping,
+      ),
+    ).toEqual({ target: 'target-existing' });
+  });
+
+  it('maps deleted options within the same modification and drops unmapped selections', () => {
+    const mapping: ModificationSelectionMapping = {
+      source: {
+        targetModificationId: 'source',
+        optionIds: { 'source-option': 'source-other' },
+      },
+    };
+
+    expect(
+      reconcileModificationSelections(
+        { source: 'source-option', target: 'target-option' },
+        availableDrill,
+        [sourceModification, targetModification],
+        mapping,
+      ),
+    ).toEqual({ source: 'source-other', target: 'target-option' });
+
+    expect(
+      reconcileModificationSelections(
+        { source: 'source-option' },
+        availableDrill,
+        [sourceModification, targetModification],
+        {
+          source: { targetModificationId: 'target', optionIds: {} },
+        },
+      ),
+    ).toEqual({});
   });
 });
 

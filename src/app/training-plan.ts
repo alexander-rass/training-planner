@@ -1,4 +1,4 @@
-import { TrainingData } from './training-data';
+import { Drill, ModificationDefinition, TrainingData } from './training-data';
 
 export interface PlanSlot {
   drillId: string | null;
@@ -10,6 +10,46 @@ export interface ModificationSelectionMapping {
     targetModificationId: string;
     optionIds: Record<string, string>;
   };
+}
+
+export function reconcileModificationSelections(
+  selections: Readonly<Record<string, string>>,
+  drill: Drill,
+  modifications: readonly ModificationDefinition[],
+  mapping: ModificationSelectionMapping | null = null,
+): Record<string, string> {
+  const modificationsById = new Map(
+    modifications.map((modification) => [modification.id, modification]),
+  );
+  const reassignedTargetIds = new Set(
+    Object.values(mapping ?? {}).map(({ targetModificationId }) => targetModificationId),
+  );
+  const previousSelections = Object.entries(selections);
+  const orderedSelections = [
+    ...previousSelections.filter(([modificationId]) => reassignedTargetIds.has(modificationId)),
+    ...previousSelections.filter(([modificationId]) => !reassignedTargetIds.has(modificationId)),
+  ];
+  const reconciledSelections = new Map<string, string>();
+
+  for (const [sourceModificationId, sourceOptionId] of orderedSelections) {
+    const reassignment = mapping?.[sourceModificationId];
+    const modificationId = reassignment?.targetModificationId ?? sourceModificationId;
+    const optionId = reassignment
+      ? (reassignment.optionIds[sourceOptionId] ??
+        (modificationId === sourceModificationId ? sourceOptionId : undefined))
+      : sourceOptionId;
+    const modification = modificationsById.get(modificationId);
+    if (
+      optionId &&
+      drill.modificationIds.includes(modificationId) &&
+      modification?.options.some((option) => option.id === optionId) &&
+      !reconciledSelections.has(modificationId)
+    ) {
+      reconciledSelections.set(modificationId, optionId);
+    }
+  }
+
+  return Object.fromEntries(reconciledSelections);
 }
 
 export interface StagePlan {

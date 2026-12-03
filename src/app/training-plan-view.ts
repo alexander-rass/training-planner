@@ -19,6 +19,7 @@ import {
   formatWhatsAppPlan,
   ModificationSelectionMapping,
   PlanSlot,
+  reconcileModificationSelections,
   StagePlan,
   whatsAppToMarkdown,
 } from './training-plan';
@@ -293,9 +294,6 @@ export class TrainingPlanView implements OnChanges {
     const previousPlans = new Map(this.stagePlans().map((plan) => [plan.stageId, plan]));
     const previousDefaultDrillCounts = this.stageDefaultDrillCounts;
     const drillsById = new Map(data.drills.map((drill) => [drill.id, drill]));
-    const modificationsById = new Map(
-      data.catalog.modifications.map((modification) => [modification.id, modification]),
-    );
     const labelsById = new Set(data.catalog.labels.map((label) => label.id));
 
     this.selectedLabelIds.update(
@@ -327,38 +325,12 @@ export class TrainingPlanView implements OnChanges {
                 return { drillId: null, modificationSelections: {} };
               }
 
-              const previousSelections = Object.entries(slot.modificationSelections);
-              const reassignedTargetIds = new Set(
-                Object.values(mapping ?? {}).map(
-                  ({ targetModificationId }) => targetModificationId,
-                ),
+              const modificationSelections = reconcileModificationSelections(
+                slot.modificationSelections,
+                drill,
+                data.catalog.modifications,
+                mapping,
               );
-              const orderedSelections = [
-                ...previousSelections.filter(([modificationId]) =>
-                  reassignedTargetIds.has(modificationId),
-                ),
-                ...previousSelections.filter(
-                  ([modificationId]) => !reassignedTargetIds.has(modificationId),
-                ),
-              ];
-              const modificationSelections: Record<string, string> = {};
-              for (const [sourceModificationId, sourceOptionId] of orderedSelections) {
-                const reassignment = mapping?.[sourceModificationId];
-                const modificationId = reassignment?.targetModificationId ?? sourceModificationId;
-                const optionId = reassignment
-                  ? (reassignment.optionIds[sourceOptionId] ??
-                    (modificationId === sourceModificationId ? sourceOptionId : undefined))
-                  : sourceOptionId;
-                const targetModification = modificationsById.get(modificationId);
-                if (
-                  optionId &&
-                  drill.modificationIds.includes(modificationId) &&
-                  targetModification?.options.some((option) => option.id === optionId) &&
-                  !modificationSelections[modificationId]
-                ) {
-                  modificationSelections[modificationId] = optionId;
-                }
-              }
               return { ...slot, modificationSelections };
             }),
           };

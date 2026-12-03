@@ -1,6 +1,6 @@
 # Roadmap and Copilot Handoff
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 This is a suggested roadmap, not a commitment to implement every item. The app already covers the core pilot workflow. Pick one follow-up at a time and confirm the desired behavior before making larger product decisions.
 
@@ -31,6 +31,7 @@ Implemented:
 - Extracted the Stages and Labels managers into screen components. Both emit typed data-change requests and validation errors while the editor shell retains the single validated update path; focused tests live with each screen, with app-level plan integration coverage retained.
 - Extracted the Modifications manager into its own screen component. It emits typed data-change requests, including plan-selection mappings, while the editor shell retains the single validated update path; focused tests live with the screen, with planner mapping integration coverage retained at the app level.
 - Extracted the Drills screen, including search, detail editing, coaching points, and searchable label/modification assignment. Drill changes use the shell's validated update path; focused tests live with the screen, while the shell retains filter values across navigation and retargets filters when stages or labels are deleted.
+- Extracted modification-selection reconciliation into a pure helper with focused tests. The plan view continues to preserve valid choices, apply modification/option mappings, and clear selections that are no longer valid.
 
 Important current constraints:
 
@@ -56,7 +57,7 @@ Refactor one vertical slice at a time, moving a screen's template, local state, 
 1. Define the shell/screen boundary. The shell keeps dataset-wide state, navigation, error display, and the single validated update path through `TrainingDataStore`. Screens own local UI state and emit typed change requests; preserve the app-level event that passes modification-selection mappings to the planner. The boundary is established, and the Stages screen is its first extracted implementation.
 2. Extract Stages as the first vertical slice. Keep stage edits, deletion/reassignment behavior, and focused tests together; retain app tests for cross-feature effects such as plan updates. This increment is implemented.
 3. Extract Labels, Modifications, and Drills as separate increments. All three screens are extracted with focused tests; `app.spec.ts` retains planner integration coverage. This increment is implemented.
-4. Move modification-selection mapping and reconciliation into a pure helper with independent tests. The behavior currently crosses the editor and plan view; preserve valid selections where possible and clear invalid ones.
+4. Move modification-selection mapping and reconciliation into a pure helper with independent tests. Implemented in `training-plan.ts`; preserve valid selections where possible and clear invalid ones.
 5. Revisit shared presentation and styles after the screen boundaries stabilize. The affected-drill summaries in deletion flows may justify a small presentational component, but keep entity-specific reassignment behavior in its screen rather than creating a generic manager. Editor styles currently live mostly in the global stylesheet; account for Angular style scoping when moving them.
 
 Use the Playwright smoke tests as a user-visible safety net while preserving the existing unit and integration coverage. Avoid a big-bang rewrite.
