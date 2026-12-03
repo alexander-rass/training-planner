@@ -31,7 +31,9 @@
     "yourRightsEnd": "Since we do not store or have access to any personal data ourselves, requests for access or deletion regarding server log files should be directed directly to the hosting provider, GitHub."
   },
   "footer": {
-    "privacyPolicy": "Privacy policy"
+    "privacyPolicy": "Privacy policy",
+    "repository": "Repository",
+    "version": "Version"
   },
   "language": {
     "label": "Language",
