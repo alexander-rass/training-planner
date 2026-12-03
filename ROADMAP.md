@@ -52,21 +52,29 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ## Suggested roadmap
 
-### 1. Refactoring
+### 1. Todos before release
 
-The screen-level style migration is complete. Component-owned editor styles live with their components; shared editor styles and rules for dynamically rendered Markdown content remain global. The editor shell and dedicated screens are established, modification-selection reconciliation has focused pure-helper tests, and deletion flows share an affected-drills summary while retaining entity-specific reassignment behavior.
+1. **Add repeatable release automation.** There is currently no CI workflow. Add a workflow that runs unit tests and the production build sequentially on a clean checkout, and run the Chromium and iPhone-sized WebKit Playwright smoke suite in CI when the project browser dependencies are available.
+2. **Validate every shipped preloaded dataset.** `data/datasets.json` is checked by a catalog parser, and the selected JSON is validated only when loaded in the browser. Add a build/test check that every catalog entry exists under `data/`, can be parsed with [`parseTrainingData`](./src/app/training-data.ts), and passes its schema and reference validation before assets are released.
+3. **Set and document the release version.** The package and app still use `0.0.0`. Decide whether the first release is `1.0.0`, update the package metadata and release/checklist documentation together, and keep deployment as an explicit human-approved step.
+4. **Complete an accessibility and real-device release pass.** Automated smoke coverage is not sufficient for keyboard use and touch behavior. Check the main planner and editor with keyboard-only navigation, visible focus, screen-reader labels, contenteditable formatting, dialog/cancel flows, narrow layouts, and at least one real iPhone and Android-sized browser before publishing. A first release should have no known trap or inaccessible critical workflow.
+5. **Verify generated output and notice packaging.** Keep and explicitly test the production build post-step that copies the MIT license and third-party notices. Confirm the deployed artifact contains the license/notices and that the base-path asset and preloaded-dataset paths work from the built site.
+6. **Perform a real-trainer release smoke.** Exercise creating or loading a dataset, editing catalog/drill content, preserving optional diagram data, replacing or reloading data, exporting JSON, copying a plan, and refreshing/transient-loss behavior. Record a concise manual checklist rather than adding browser persistence.
 
-The whole-project review found these concrete refactoring opportunities, ordered by payoff:
+### 2. Should do later
 
-1. No remaining ordered refactoring opportunities are listed. Start a new product workflow or create a new roadmap increment based on real trainer needs.
+1. **Adopt signal-based component inputs and outputs selectively.** The app is already Angular 22 and uses signals heavily, but several components still use `@Input`, `@Output`, `EventEmitter`, and `OnChanges`. This is valid current Angular code, not a required refactor. Migrate high-change boundaries one component at a time only if it improves type safety or clarity; do not undertake a behavior-risky wholesale migration.
+2. **Review component boundaries only if maintenance pain appears.** The larger editor/spec files are established cohesive areas: [`training-data.ts`](./src/app/training-data.ts) is a schema-validation gateway, while the Modifications and Drills managers combine entity state with deletion and reassignment workflows. Avoid splitting by line count alone. Extract another boundary only for a repeated rule or a testable dependency.
+3. **Make release and data validation tooling more complete.** After first release, consider a script that validates all JSON files (including unlisted files), detects catalog drift, and checks license-notice output as part of CI. Keep runtime validation for user-selected files.
+4. **Expand browser checks from emulation to a short matrix.** Preserve the existing desktop Chromium and iPhone 13-sized WebKit smoke tests, then add cases for only recurring bugs or critical workflows. Real-device checks remain preferable to broad, fragile end-to-end duplication.
+5. **Improve resilience and observability if deployment evidence warrants it.** Consider granular HTTP, translation, clipboard, and export telemetry or retry UX only if real users report failures. Avoid analytics or persistence that conflicts with the static/privacy model.
+6. **Modernize dependencies by normal scheduled upgrades.** Keep Angular and TypeScript, Playwright, Marked, translations, and Vitest on a current compatibility-tested set. Upgrade after a lockfile-backed build and test pass rather than mixing dependency and feature changes.
 
-Avoid splitting files just to reduce line counts: [`training-data.ts`](./src/app/training-data.ts) is a cohesive schema-validation gateway, and the Modifications screen's option mapping and deletion flows share state that should not be separated without a clear boundary. Keep each refactor behavior-preserving and independently verifiable.
-
-### 2. Validate the real trainer workflow
+### 3. Validate the real trainer workflow
 
 Use the app to create and share a few actual sessions. Record friction points and decide which optional features below would solve a real problem. Keep the current lightweight workflow if it is sufficient.
 
-### 3. Design and add drill diagrams
+### 4. Design and add drill diagrams
 
 The user has identified diagrams as a future feature, with fixed entries such as players and goals placed freely. Agree on the diagram format before implementing it.
 
@@ -78,11 +86,11 @@ Suggested sequence:
 
 Prefer normalized coordinates and known element types over arbitrary executable markup or unrestricted image URLs. Do not assume which elements or editing gestures are required; confirm them with the trainer.
 
-### 4. Consider session-plan refinements only when needed
+### 5. Consider session-plan refinements only when needed
 
 Possible additions include durations, a plan title/date, changing stage order, duplicating drills, or saving/restoring a draft. These are not part of the current pilot. Decide each independently; in particular, ask before adding browser persistence or changing the fixed-stage workflow.
 
-### 5. Improve data and release confidence
+### 6. Improve data and release confidence
 
 - Add a check that every preloaded dataset listed in the catalog exists and passes the same schema/reference validation used at runtime.
 - Keep focused tests for loading, replacement confirmation, editor operations, reference cleanup, WhatsApp formatting, localization, and JSON export.
@@ -106,6 +114,7 @@ Useful commands:
 
 ```sh
 npm test -- --watch=false
+npm run test:e2e
 npm run build
 ```
 
