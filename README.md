@@ -104,6 +104,8 @@ Build the static site with `npm run build`. The production output is in `dist/tr
 
 A GitHub Pages deploy target is configured for the `/training-planner/` base path. Build with the deployment base path and deploy with:
 
+Deployment: https://alexander-rass.github.io/training-planner/
+
 ```sh
 npm run deploy
 ```

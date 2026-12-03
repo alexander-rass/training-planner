@@ -9,6 +9,7 @@ import { TrainingDataSource } from './training-data-source';
 import { TrainingDataStore } from './training-data-store';
 import { TranslationMessage } from './translation-message';
 import { PrivacyPolicy } from './privacy-policy';
+import packageMetadata from '../../package.json';
 
 @Component({
   selector: 'app-root',
@@ -17,6 +18,8 @@ import { PrivacyPolicy } from './privacy-policy';
   styleUrl: './app.css',
 })
 export class App {
+  protected readonly appVersion = packageMetadata.version;
+  protected readonly repositoryUrl = 'https://github.com/alexander-rass/training-planner';
   private readonly translate = inject(TranslateService);
   private readonly trainingDataStore = inject(TrainingDataStore);
   protected readonly dataSource = inject(TrainingDataSource);

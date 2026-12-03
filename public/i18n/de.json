@@ -31,7 +31,9 @@
     "yourRightsEnd": "Da wir selbst keinerlei personenbezogene Daten speichern oder einsehen können, richten sich Auskunfts- oder Löschungsanfragen zu Server-Logfiles direkt an den Hosting-Anbieter GitHub."
   },
   "footer": {
-    "privacyPolicy": "Datenschutzerklärung"
+    "privacyPolicy": "Datenschutzerklärung",
+    "repository": "Repository",
+    "version": "Version"
   },
   "language": {
     "label": "Sprache",

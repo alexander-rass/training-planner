@@ -89,6 +89,19 @@
   text-align: center;
 }
 
+.page-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.page-footer-links a {
+  color: #287348;
+  font-weight: 700;
+}
+
 @media (max-width: 80rem) {
   .page-header {
     align-items: flex-start;

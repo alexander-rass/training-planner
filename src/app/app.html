@@ -165,9 +165,15 @@
     }
 
     <footer class="page-footer">
-      <button class="toggle-privacy-policy-button" type="button" (click)="togglePrivacyPolicy()">
-        {{ 'footer.privacyPolicy' | translate }}
-      </button>
+      <div class="page-footer-links">
+        <span>{{ 'footer.version' | translate }} {{ appVersion }}</span>
+        <a [href]="repositoryUrl" target="_blank" rel="noopener noreferrer">
+          {{ 'footer.repository' | translate }}
+        </a>
+        <button class="toggle-privacy-policy-button" type="button" (click)="togglePrivacyPolicy()">
+          {{ 'footer.privacyPolicy' | translate }}
+        </button>
+      </div>
     </footer>
   </div>
   @if (showPrivacyPolicy()) {

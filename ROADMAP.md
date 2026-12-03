@@ -52,16 +52,25 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ## Suggested roadmap
 
-### 1. Todos before release
+### 0. Alpha 0.1.0 release
+
+The first alpha is released as `0.1.0`, a pre-stability milestone rather than a final `1.0.0` release.
+
+- Package metadata and the in-app footer use version `0.1.0`.
+- Deployment remains an explicit manual step. CI is not required for this project or this release.
+- No browser persistence or unrelated product workflow changes are included.
+
+The alpha should receive real tester feedback before any additional refactoring or release-hardening work is prioritized.
+
+### 1. Delay until tester feedback
 
 1. **Add repeatable release automation.** There is currently no CI workflow. Add a workflow that runs unit tests and the production build sequentially on a clean checkout, and run the Chromium and iPhone-sized WebKit Playwright smoke suite in CI when the project browser dependencies are available.
 2. **Validate every shipped preloaded dataset.** `data/datasets.json` is checked by a catalog parser, and the selected JSON is validated only when loaded in the browser. Add a build/test check that every catalog entry exists under `data/`, can be parsed with [`parseTrainingData`](./src/app/training-data.ts), and passes its schema and reference validation before assets are released.
-3. **Set and document the release version.** The package and app still use `0.0.0`. Decide whether the first release is `1.0.0`, update the package metadata and release/checklist documentation together, and keep deployment as an explicit human-approved step.
-4. **Complete an accessibility and real-device release pass.** Automated smoke coverage is not sufficient for keyboard use and touch behavior. Check the main planner and editor with keyboard-only navigation, visible focus, screen-reader labels, contenteditable formatting, dialog/cancel flows, narrow layouts, and at least one real iPhone and Android-sized browser before publishing. A first release should have no known trap or inaccessible critical workflow.
-5. **Verify generated output and notice packaging.** Keep and explicitly test the production build post-step that copies the MIT license and third-party notices. Confirm the deployed artifact contains the license/notices and that the base-path asset and preloaded-dataset paths work from the built site.
-6. **Perform a real-trainer release smoke.** Exercise creating or loading a dataset, editing catalog/drill content, preserving optional diagram data, replacing or reloading data, exporting JSON, copying a plan, and refreshing/transient-loss behavior. Record a concise manual checklist rather than adding browser persistence.
+3. **Complete an accessibility and real-device release pass.** Automated smoke coverage is not sufficient for keyboard use and touch behavior. Check the main planner and editor with keyboard-only navigation, visible focus, screen-reader labels, contenteditable formatting, dialog/cancel flows, narrow layouts, and at least one real iPhone and Android-sized browser before publishing. A first release should have no known trap or inaccessible critical workflow.
+4. **Verify generated output and notice packaging.** Keep and explicitly test the production build post-step that copies the MIT license and third-party notices. Confirm the deployed artifact contains the license/notices and that the base-path asset and preloaded-dataset paths work from the built site.
+5. **Perform a real-trainer release smoke.** Exercise creating or loading a dataset, editing catalog/drill content, preserving optional diagram data, replacing or reloading data, exporting JSON, copying a plan, and refreshing/transient-loss behavior. Record a concise manual checklist rather than adding browser persistence.
 
-### 2. Should do later
+### 2. Possible future steps
 
 1. **Adopt signal-based component inputs and outputs selectively.** The app is already Angular 22 and uses signals heavily, but several components still use `@Input`, `@Output`, `EventEmitter`, and `OnChanges`. This is valid current Angular code, not a required refactor. Migrate high-change boundaries one component at a time only if it improves type safety or clarity; do not undertake a behavior-risky wholesale migration.
 2. **Review component boundaries only if maintenance pain appears.** The larger editor/spec files are established cohesive areas: [`training-data.ts`](./src/app/training-data.ts) is a schema-validation gateway, while the Modifications and Drills managers combine entity state with deletion and reassignment workflows. Avoid splitting by line count alone. Extract another boundary only for a repeated rule or a testable dependency.
