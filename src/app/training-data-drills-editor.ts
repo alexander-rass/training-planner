@@ -36,6 +36,7 @@ export interface DrillDataChangeRequest {
   selector: 'app-training-data-drills-editor',
   imports: [MarkdownDescriptionEditor, SearchField, TranslatePipe],
   templateUrl: './training-data-drills-editor.html',
+  styleUrl: './training-data-drills-editor.css',
 })
 export class TrainingDataDrillsEditor implements OnChanges {
   private readonly translate = inject(TranslateService);

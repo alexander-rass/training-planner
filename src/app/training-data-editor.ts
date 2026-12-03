@@ -33,6 +33,7 @@ type EditorSection = 'home' | 'drills' | 'stages' | 'labels' | 'modifications';
     TranslatePipe,
   ],
   templateUrl: './training-data-editor.html',
+  styleUrl: './training-data-editor.css',
 })
 export class TrainingDataEditor implements OnChanges {
   private readonly trainingDataStore = inject(TrainingDataStore);

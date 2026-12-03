@@ -122,6 +122,7 @@ app-root .error {
   overflow-wrap: anywhere;
 }
 
+/* Markdown content is inserted dynamically, so its child elements need global styles. */
 app-root .markdown-content > :first-child {
   margin-top: 0;
 }
@@ -130,30 +131,6 @@ app-root .markdown-content > :last-child {
   margin-bottom: 0;
 }
 
-app-root .data-editor {
-  margin-bottom: 1.5rem;
-  border: 1px solid #dce5dc;
-  border-radius: 1rem;
-  padding: 1.25rem;
-  background: #fff;
-  box-shadow: 0 0.5rem 1.5rem rgb(24 48 32 / 5%);
-}
-
-app-root .unsaved-status {
-  margin: 0;
-  color: #8a4b11;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-app-root .editor-actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-app-root .editor-home-page,
 app-root .stage-manager-page,
 app-root .label-manager-page,
 app-root .modification-manager-page {
@@ -161,60 +138,8 @@ app-root .modification-manager-page {
   gap: 1rem;
 }
 
-app-root .editor-start-guidance {
-  margin: 0;
-  padding: 0.8rem 1rem;
-  border-left: 0.25rem solid #287348;
-  border-radius: 0.35rem;
-  background: #edf5ef;
-  line-height: 1.5;
-}
-
-app-root .editor-home-page > h3,
 app-root .editor-page-heading h3 {
   margin: 0;
-}
-
-app-root .editor-section-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 1rem;
-}
-
-app-root .editor-section-card {
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  min-height: 8rem;
-  padding: 1rem;
-  border: 1px solid #c8d8cb;
-  border-radius: 0.75rem;
-  background: #f8fbf8;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
-}
-
-app-root .editor-section-card:hover {
-  border-color: #287348;
-  background: #edf5ef;
-}
-
-app-root .editor-section-card:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-app-root .editor-section-card-title {
-  color: #287348;
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-app-root .editor-section-card-description {
-  color: #4b5c52;
-  line-height: 1.5;
 }
 
 app-root .editor-page-heading,
@@ -298,16 +223,6 @@ app-root .modification-editor-row {
   background: #fff;
 }
 
-app-root .stage-editor-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(8rem, 1fr);
-  gap: 0.75rem;
-}
-
-app-root .main-filter-label {
-  min-height: 2.7rem;
-}
-
 app-root .stage-delete-panel,
 app-root .label-delete-panel,
 app-root .modification-delete-panel {
@@ -351,25 +266,6 @@ app-root .editor-hint {
   line-height: 1.5;
 }
 
-app-root .editor-browser-page,
-app-root .editor-detail-page {
-  display: grid;
-  gap: 1rem;
-}
-
-app-root .editor-browser {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-  min-width: 0;
-}
-
-app-root .editor-browser-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
 app-root .editor-results-heading {
   display: flex;
   align-items: center;
@@ -383,68 +279,11 @@ app-root .editor-results-heading p {
   font-size: 0.9rem;
 }
 
-app-root .editor-drill-list {
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  max-height: 24rem;
-  overflow-y: auto;
-}
-
-app-root .editor-drill-choice {
-  min-width: 0;
-  padding: 0.75rem;
-  border: 1px solid #dce5dc;
-  border-radius: 0.6rem;
-  background: #fff;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-app-root .editor-drill-choice.selected {
-  border-color: #287348;
-  background: #edf5ef;
-}
-
-app-root .editor-form {
-  display: grid;
-  align-content: start;
-  gap: 1.25rem;
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid #e1e9e2;
-  border-radius: 0.75rem;
-}
-
-app-root .editor-form-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-app-root .editor-form-heading h3 {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-app-root .editor-back-button {
-  justify-self: start;
-}
-
 app-root .editor-field {
   display: grid;
   gap: 0.5rem;
   font-size: 0.9rem;
   font-weight: 700;
-}
-
-app-root .dataset-name-field {
-  max-width: 32rem;
-  margin-bottom: 1.25rem;
 }
 
 app-root .editor-field input {
@@ -471,120 +310,8 @@ app-root .editor-field textarea {
   resize: vertical;
 }
 
-app-root .editor-coaching-points {
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-  margin: 0;
-  border: 0;
-  padding: 0;
-}
-
-app-root .editor-coaching-points legend {
-  margin-bottom: 0.5rem;
-  font-weight: 700;
-}
-
-app-root .editor-coaching-point-list {
-  display: grid;
-  gap: 0.75rem;
-}
-
-app-root .editor-coaching-point {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.75rem;
-  border: 1px solid #dce5dc;
-  border-radius: 0.65rem;
-  background: #fff;
-}
-
-app-root .coaching-point-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-app-root .coaching-point-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 app-root .editor-field input[aria-invalid='true'] {
   border-color: #a63d35;
-}
-
-app-root .editor-choice-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
-  margin: 0;
-  border: 0;
-  padding: 0;
-}
-
-app-root .editor-choice-group legend {
-  width: 100%;
-  margin-bottom: 0.5rem;
-  font-weight: 700;
-}
-
-app-root .drill-assignment-group {
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-  margin: 0;
-  border: 0;
-  padding: 0;
-}
-
-app-root .drill-assignment-group legend {
-  font-weight: 700;
-}
-
-app-root .drill-assignment-list,
-app-root .drill-assignment-picker-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
-app-root .drill-assignment-picker-list {
-  max-height: 16rem;
-  overflow: auto;
-}
-
-app-root .drill-assignment-row,
-app-root .drill-assignment-option {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
-}
-
-app-root .drill-assignment-row {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #dce5dc;
-  border-radius: 0.5rem;
-  background: #fff;
-}
-
-app-root .drill-assignment-picker {
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.9rem;
-  border: 1px solid #dce5dc;
-  border-radius: 0.65rem;
-  background: #f7faf7;
-}
-
-app-root .drill-assignment-picker h4 {
-  margin: 0;
 }
 
 app-root .editor-checkbox {
@@ -607,49 +334,7 @@ app-root .editor-checkbox input:focus-visible {
   outline-offset: 2px;
 }
 
-app-root .markdown-editor {
-  display: grid;
-  gap: 0.5rem;
-  font-weight: 400;
-}
-
-app-root .markdown-editor-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-app-root .markdown-editor-toolbar button {
-  min-height: 2.7rem;
-  font-weight: 700;
-}
-
-app-root .markdown-editor-toolbar button[aria-pressed='true'] {
-  border-color: #287348;
-  background: #edf5ef;
-}
-
-app-root .markdown-editor-toolbar button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-app-root .markdown-editor-surface {
-  min-height: 10rem;
-  padding: 0.75rem;
-  border: 1px solid #b8c8bc;
-  border-radius: 0.55rem;
-  background: #fff;
-  font-weight: 400;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-
-app-root .markdown-editor-surface:focus-visible {
-  outline: 3px solid #8cc8a2;
-  outline-offset: 2px;
-}
-
+/* Rendered Markdown nodes do not receive Angular's component scope attribute. */
 app-root .markdown-editor-surface > :first-child {
   margin-top: 0;
 }
@@ -672,7 +357,6 @@ app-root .delete-button {
   app-root .section-heading,
   app-root .editor-page-heading,
   app-root .editor-results-heading,
-  app-root .editor-form-heading,
   app-root .modification-manager > .editor-results-heading,
   app-root .stage-manager > .editor-results-heading,
   app-root .label-manager > .editor-results-heading {
@@ -685,8 +369,7 @@ app-root .delete-button {
   }
 
   app-root .editor-page-heading,
-  app-root .editor-results-heading,
-  app-root .editor-form-heading {
+  app-root .editor-results-heading {
     gap: 0.75rem;
   }
 
@@ -705,25 +388,12 @@ app-root .delete-button {
     justify-content: flex-start;
   }
 
-  app-root .editor-browser-filters,
-  app-root .editor-choice-group,
-  app-root .editor-coaching-point,
-  app-root .editor-page-heading,
-  app-root .editor-form,
-  app-root .data-editor {
+  app-root .editor-page-heading {
     min-width: 0;
   }
 }
 
 @media (max-width: 43.75rem) {
-  app-root .stage-editor-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  app-root .editor-browser-filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   app-root .editor-results-heading,
   app-root .modification-manager > .editor-results-heading,
   app-root .stage-manager > .editor-results-heading,
@@ -741,22 +411,6 @@ app-root .delete-button {
     gap: 1rem;
   }
 
-  app-root .data-editor {
-    padding: 1rem;
-  }
-
-  app-root .editor-browser-filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  app-root .editor-section-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  app-root .stage-editor-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   app-root .modification-manager > .editor-results-heading,
   app-root .stage-manager > .editor-results-heading,
   app-root .label-manager > .editor-results-heading {
@@ -764,20 +418,6 @@ app-root .delete-button {
     flex-direction: column;
   }
 
-  app-root .main-filter-label {
-    min-height: 2.5rem;
-  }
-
-  app-root .editor-coaching-point {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  app-root .editor-drill-list {
-    max-height: 12rem;
-  }
-
-  app-root .editor-actions,
-  app-root .editor-form-heading,
   app-root .stage-manager > .editor-results-heading,
   app-root .label-manager > .editor-results-heading,
   app-root .editor-page-heading {

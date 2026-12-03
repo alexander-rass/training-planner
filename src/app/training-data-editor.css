@@ -1,0 +1,96 @@
+.data-editor {
+  margin-bottom: 1.5rem;
+  border: 1px solid #dce5dc;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem rgb(24 48 32 / 5%);
+}
+
+.unsaved-status {
+  margin: 0;
+  color: #8a4b11;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.editor-home-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.editor-start-guidance {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-left: 0.25rem solid #287348;
+  border-radius: 0.35rem;
+  background: #edf5ef;
+  line-height: 1.5;
+}
+
+.editor-home-page > h3 {
+  margin: 0;
+}
+
+.dataset-name-field {
+  max-width: 32rem;
+  margin-bottom: 1.25rem;
+}
+
+.editor-section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.editor-section-card {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-height: 8rem;
+  padding: 1rem;
+  border: 1px solid #c8d8cb;
+  border-radius: 0.75rem;
+  background: #f8fbf8;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.editor-section-card:hover {
+  border-color: #287348;
+  background: #edf5ef;
+}
+
+.editor-section-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.editor-section-card-title {
+  color: #287348;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.editor-section-card-description {
+  color: #4b5c52;
+  line-height: 1.5;
+}
+
+@media (max-width: 53rem) {
+  .data-editor {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 38rem) {
+  .data-editor {
+    padding: 1rem;
+  }
+
+  .editor-section-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,225 @@
+.editor-browser-page,
+.editor-detail-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.editor-browser {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.editor-browser-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.editor-drill-list {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.editor-drill-choice {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #dce5dc;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.editor-drill-choice.selected {
+  border-color: #287348;
+  background: #edf5ef;
+}
+
+.editor-form {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #e1e9e2;
+  border-radius: 0.75rem;
+}
+
+.editor-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.editor-form-heading h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.editor-back-button {
+  justify-self: start;
+}
+
+.editor-coaching-points {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.editor-coaching-points legend {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.editor-coaching-point-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.editor-coaching-point {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #dce5dc;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.coaching-point-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.coaching-point-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.editor-choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.editor-choice-group legend {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.drill-assignment-group {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.drill-assignment-group legend {
+  font-weight: 700;
+}
+
+.drill-assignment-list,
+.drill-assignment-picker-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.drill-assignment-picker-list {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.drill-assignment-row,
+.drill-assignment-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.drill-assignment-row {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #dce5dc;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.drill-assignment-picker {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid #dce5dc;
+  border-radius: 0.65rem;
+  background: #f7faf7;
+}
+
+.drill-assignment-picker h4 {
+  margin: 0;
+}
+
+@media (max-width: 53rem) {
+  .editor-form-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .editor-browser-filters,
+  .editor-choice-group {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 43.75rem) {
+  .editor-browser-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 38rem) {
+  .editor-drill-list {
+    max-height: 12rem;
+  }
+
+  .editor-coaching-point {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editor-actions,
+  .editor-form-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+}

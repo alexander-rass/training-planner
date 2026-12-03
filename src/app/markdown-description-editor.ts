@@ -19,6 +19,7 @@ type FormattingCommand = 'bold' | 'italic' | 'insertUnorderedList' | 'insertOrde
   selector: 'app-markdown-description-editor',
   imports: [TranslatePipe],
   templateUrl: './markdown-description-editor.html',
+  styleUrl: './markdown-description-editor.css',
 })
 export class MarkdownDescriptionEditor implements OnChanges {
   @Input() markdown = '';
