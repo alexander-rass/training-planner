@@ -50,9 +50,16 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ### 1. Refactoring
 
-The screen-level style migration is complete: the editor hub, drill browser and detail form, coaching points, searchable assignments, Markdown editor controls, and screen-specific Stages, Labels, and Modifications styles live with their components. Shared editor styles and rules for dynamically rendered Markdown content remain global. The editor shell and dedicated screens are established, and modification-selection reconciliation is covered by a pure helper with focused tests. Deletion flows share a presentational affected-drills summary while retaining entity-specific reassignment behavior in their screens.
+The screen-level style migration is complete. Component-owned editor styles live with their components; shared editor styles and rules for dynamically rendered Markdown content remain global. The editor shell and dedicated screens are established, modification-selection reconciliation has focused pure-helper tests, and deletion flows share an affected-drills summary while retaining entity-specific reassignment behavior.
 
-No further editor refactoring is currently planned. Revisit only when a concrete maintenance issue or new component provides a clear reason; keep cross-component styles global rather than splitting them into tiny migrations.
+The whole-project review found these concrete refactoring opportunities, ordered by payoff:
+
+1. Reduce duplicated drill-assignment UI in [`training-data-drills-editor.html`](./src/app/training-data-drills-editor.html) and its component. Label and modification assignments repeat the assigned list, searchable picker, empty states, and add/remove flow. Consider a focused shared assignment component; keep domain updates and label/modification-specific messages in the screen, and preserve the behavior that only one picker is open at a time.
+2. Separate Markdown serialization from the editor UI. [`markdown-description-editor.ts`](./src/app/markdown-description-editor.ts) combines selection/formatting state with the pure DOM-to-Markdown serializer, and serializer tests currently live in the Drills component spec. Move serialization to a small pure module with direct tests; leave contenteditable and selection handling in the component.
+3. Split [`app.spec.ts`](./src/app/app.spec.ts) by integration workflow. At over 1,000 lines it covers language/privacy, data loading and replacement, export, and editor-to-plan behavior. Share its fixture helpers rather than duplicating TestBed setup, and retain only cross-component behavior in these app-level tests.
+4. Review the stage-plan reconciliation method in [`training-plan-view.ts`](./src/app/training-plan-view.ts). It coordinates plan resizing, stage/drill validity, label-filter cleanup, and modification-selection mapping. If it can be expressed as a pure transformation without awkward dependencies, extract it with focused tests as a follow-up to the existing modification-selection helper.
+
+Avoid splitting files just to reduce line counts: [`training-data.ts`](./src/app/training-data.ts) is a cohesive schema-validation gateway, and the Modifications screen's option mapping and deletion flows share state that should not be separated without a clear boundary. Keep each refactor behavior-preserving and independently verifiable.
 
 ### 2. Validate the real trainer workflow
 
