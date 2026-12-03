@@ -103,23 +103,30 @@ test('keeps the editor controls within common viewport widths', async ({ page })
 
   for (const width of [390, 760, 1279, 1281]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.waitForFunction(
+      (expectedWidth) =>
+        window.innerWidth === expectedWidth &&
+        document.documentElement.clientWidth === expectedWidth,
+      width,
+    );
 
     const layout = await page.evaluate(() => {
       const viewportWidth = window.innerWidth;
       const controls = [...document.querySelectorAll('button, input, select, textarea')]
-        .filter((element) => {
-          const style = window.getComputedStyle(element);
-          return element.getClientRects().length > 0 && style.visibility !== 'hidden';
-        })
         .map((element) => {
           const rect = element.getBoundingClientRect();
           return {
             label:
               element.getAttribute('aria-label') || element.textContent?.trim() || element.tagName,
+            visible:
+              rect.width > 0 &&
+              rect.height > 0 &&
+              element.checkVisibility({ visibilityProperty: true }),
             left: rect.left,
             right: rect.right,
           };
-        });
+        })
+        .filter((control) => control.visible);
       return {
         viewportWidth,
         documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
