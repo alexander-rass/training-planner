@@ -35,6 +35,7 @@ Implemented:
 - Extracted duplicated drill label/modification assignment UI into a shared, focused assignment component. It preserves one-open-picker behavior and focused component coverage.
 - Separated editable DOM-to-Markdown serialization into a pure module with direct serializer tests. The Markdown description editor retains contenteditable, formatting, and selection state.
 - Split app-level integration coverage into core, data-loading/replacement, and editor-to-plan workflow specs, with shared fixture setup.
+- Extracted stage-plan reconciliation and slot resizing into pure plan transformations with focused tests.
 
 Important current constraints:
 
@@ -57,7 +58,7 @@ The screen-level style migration is complete. Component-owned editor styles live
 
 The whole-project review found these concrete refactoring opportunities, ordered by payoff:
 
-1. Review the stage-plan reconciliation method in [`training-plan-view.ts`](./src/app/training-plan-view.ts). It coordinates plan resizing, stage/drill validity, label-filter cleanup, and modification-selection mapping. If it can be expressed as a pure transformation without awkward dependencies, extract it with focused tests as a follow-up to the existing modification-selection helper.
+1. No remaining ordered refactoring opportunities are listed. Start a new product workflow or create a new roadmap increment based on real trainer needs.
 
 Avoid splitting files just to reduce line counts: [`training-data.ts`](./src/app/training-data.ts) is a cohesive schema-validation gateway, and the Modifications screen's option mapping and deletion flows share state that should not be separated without a clear boundary. Keep each refactor behavior-preserving and independently verifiable.
 

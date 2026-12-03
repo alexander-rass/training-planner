@@ -1,4 +1,9 @@
-import { Drill, ModificationDefinition, TrainingData } from './training-data';
+import {
+  Drill,
+  MAX_DRILL_COUNT_PER_STAGE,
+  ModificationDefinition,
+  TrainingData,
+} from './training-data';
 
 export interface PlanSlot {
   drillId: string | null;
@@ -55,6 +60,87 @@ export function reconcileModificationSelections(
 export interface StagePlan {
   stageId: string;
   slots: PlanSlot[];
+}
+
+export interface ReconciledTrainingPlan {
+  stagePlans: StagePlan[];
+  selectedLabelIds: ReadonlySet<string>;
+  defaultDrillCounts: ReadonlyMap<string, number>;
+}
+
+export function createPlanSlots(count: number): PlanSlot[] {
+  if (!Number.isSafeInteger(count) || count < 0 || count > MAX_DRILL_COUNT_PER_STAGE) {
+    throw new RangeError(`Drill count must be between 0 and ${MAX_DRILL_COUNT_PER_STAGE}.`);
+  }
+  return Array.from({ length: count }, () => ({
+    drillId: null,
+    modificationSelections: {},
+  }));
+}
+
+export function resizePlanSlots(currentSlots: readonly PlanSlot[], count: number): PlanSlot[] {
+  const slots = currentSlots.slice(0, count);
+  slots.push(...createPlanSlots(count - slots.length));
+  return slots;
+}
+
+export function reconcileTrainingPlan(
+  data: TrainingData,
+  previousPlans: readonly StagePlan[],
+  previousDefaultDrillCounts: ReadonlyMap<string, number>,
+  selectedLabelIds: ReadonlySet<string>,
+  mapping: ModificationSelectionMapping | null = null,
+): ReconciledTrainingPlan {
+  const previousPlansById = new Map(previousPlans.map((plan) => [plan.stageId, plan]));
+  const drillsById = new Map(data.drills.map((drill) => [drill.id, drill]));
+  const availableLabelIds = new Set(data.catalog.labels.map((label) => label.id));
+  const stagePlans = [...data.catalog.stages]
+    .sort((a, b) => a.order - b.order)
+    .map((stage) => {
+      const previousPlan = previousPlansById.get(stage.id);
+      const defaultCountChanged =
+        previousDefaultDrillCounts.has(stage.id) &&
+        previousDefaultDrillCounts.get(stage.id) !== stage.defaultDrillCount;
+      const slots = previousPlan
+        ? defaultCountChanged
+          ? resizePlanSlots(previousPlan.slots, stage.defaultDrillCount)
+          : previousPlan.slots
+        : createPlanSlots(stage.defaultDrillCount);
+
+      return {
+        stageId: stage.id,
+        slots: slots.map((slot) => {
+          if (!slot.drillId) {
+            return { drillId: null, modificationSelections: {} };
+          }
+
+          const drill = drillsById.get(slot.drillId);
+          if (!drill || !drill.availableStageIds.includes(stage.id)) {
+            return { drillId: null, modificationSelections: {} };
+          }
+
+          return {
+            ...slot,
+            modificationSelections: reconcileModificationSelections(
+              slot.modificationSelections,
+              drill,
+              data.catalog.modifications,
+              mapping,
+            ),
+          };
+        }),
+      };
+    });
+
+  return {
+    stagePlans,
+    selectedLabelIds: new Set(
+      [...selectedLabelIds].filter((labelId) => availableLabelIds.has(labelId)),
+    ),
+    defaultDrillCounts: new Map(
+      data.catalog.stages.map((stage) => [stage.id, stage.defaultDrillCount]),
+    ),
+  };
 }
 
 export function formatWhatsAppPlan(

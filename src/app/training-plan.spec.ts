@@ -4,6 +4,7 @@ import {
   ModificationSelectionMapping,
   markdownToWhatsApp,
   reconcileModificationSelections,
+  reconcileTrainingPlan,
   StagePlan,
   whatsAppToMarkdown,
 } from './training-plan';
@@ -200,6 +201,129 @@ describe('reconcileModificationSelections', () => {
         },
       ),
     ).toEqual({});
+  });
+});
+
+describe('reconcileTrainingPlan', () => {
+  it('adds and removes stages, resizes changed defaults, and removes invalid drills', () => {
+    const previousPlans: StagePlan[] = [
+      {
+        stageId: 'warmup',
+        slots: [
+          { drillId: 'diamond', modificationSelections: { 'player-selection': 'index' } },
+          { drillId: 'removed', modificationSelections: {} },
+        ],
+      },
+      {
+        stageId: 'game',
+        slots: [{ drillId: 'diamond', modificationSelections: {} }],
+      },
+    ];
+    const previousDefaultDrillCounts = new Map([
+      ['warmup', 2],
+      ['game', 1],
+    ]);
+
+    const dataWithoutGame = {
+      ...data,
+      catalog: {
+        ...data.catalog,
+        stages: data.catalog.stages.filter((stage) => stage.id !== 'game'),
+      },
+    };
+    const reconciled = reconcileTrainingPlan(
+      dataWithoutGame,
+      previousPlans,
+      previousDefaultDrillCounts,
+      new Set(['passing', 'removed-label']),
+    );
+
+    expect(reconciled.stagePlans.map((plan) => plan.stageId)).toEqual(['warmup', 'main']);
+    expect(reconciled.stagePlans[0]?.slots).toHaveLength(1);
+    expect(reconciled.stagePlans[0]?.slots[0]?.modificationSelections).toEqual({
+      'player-selection': 'index',
+    });
+    expect(reconciled.stagePlans[1]?.slots).toHaveLength(1);
+    expect(reconciled.stagePlans[1]?.slots[0]?.drillId).toBeNull();
+    expect(reconciled.selectedLabelIds).toEqual(new Set(['passing']));
+  });
+
+  it('clears a drill when it is no longer available for the stage', () => {
+    const previousPlans: StagePlan[] = [
+      {
+        stageId: 'main',
+        slots: [
+          {
+            drillId: 'diamond',
+            modificationSelections: { 'player-selection': 'index' },
+          },
+        ],
+      },
+    ];
+    const dataWithoutMainAssignment = {
+      ...data,
+      drills: data.drills.map((drill) =>
+        drill.id === 'diamond' ? { ...drill, availableStageIds: ['warmup'] } : drill,
+      ),
+    };
+
+    const reconciled = reconcileTrainingPlan(
+      dataWithoutMainAssignment,
+      previousPlans,
+      new Map([['main', 1]]),
+      new Set(),
+    );
+
+    expect(reconciled.stagePlans.find((plan) => plan.stageId === 'main')?.slots).toEqual([
+      { drillId: null, modificationSelections: {} },
+    ]);
+  });
+
+  it('applies modification mappings while preserving valid selections', () => {
+    const previousPlans: StagePlan[] = [
+      {
+        stageId: 'warmup',
+        slots: [
+          {
+            drillId: 'diamond',
+            modificationSelections: { 'player-selection': 'index' },
+          },
+        ],
+      },
+    ];
+    const targetModification: ModificationDefinition = {
+      id: 'target-layout',
+      label: 'Target layout',
+      type: 'single-select',
+      options: [{ id: 'circle', label: 'Circle' }],
+    };
+    const changedData = {
+      ...data,
+      catalog: {
+        ...data.catalog,
+        modifications: [targetModification],
+      },
+      drills: data.drills.map((drill) =>
+        drill.id === 'diamond' ? { ...drill, modificationIds: ['target-layout'] } : drill,
+      ),
+    };
+
+    const reconciled = reconcileTrainingPlan(
+      changedData,
+      previousPlans,
+      new Map([['warmup', 1]]),
+      new Set(),
+      {
+        'player-selection': {
+          targetModificationId: 'target-layout',
+          optionIds: { index: 'circle' },
+        },
+      },
+    );
+
+    expect(reconciled.stagePlans[0]?.slots[0]?.modificationSelections).toEqual({
+      'target-layout': 'circle',
+    });
   });
 });
 

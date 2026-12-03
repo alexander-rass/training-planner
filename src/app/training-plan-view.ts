@@ -19,7 +19,9 @@ import {
   formatWhatsAppPlan,
   ModificationSelectionMapping,
   PlanSlot,
-  reconcileModificationSelections,
+  createPlanSlots,
+  reconcileTrainingPlan,
+  resizePlanSlots,
   StagePlan,
   whatsAppToMarkdown,
 } from './training-plan';
@@ -291,75 +293,20 @@ export class TrainingPlanView implements OnChanges {
       return;
     }
 
-    const previousPlans = new Map(this.stagePlans().map((plan) => [plan.stageId, plan]));
-    const previousDefaultDrillCounts = this.stageDefaultDrillCounts;
-    const drillsById = new Map(data.drills.map((drill) => [drill.id, drill]));
-    const labelsById = new Set(data.catalog.labels.map((label) => label.id));
-
-    this.selectedLabelIds.update(
-      (selected) => new Set([...selected].filter((labelId) => labelsById.has(labelId))),
+    const reconciled = reconcileTrainingPlan(
+      data,
+      this.stagePlans(),
+      this.stageDefaultDrillCounts,
+      this.selectedLabelIds(),
+      mapping,
     );
-    this.stagePlans.set(
-      [...data.catalog.stages]
-        .sort((a, b) => a.order - b.order)
-        .map((stage) => {
-          const previousPlan = previousPlans.get(stage.id);
-          const defaultCountChanged =
-            previousDefaultDrillCounts.has(stage.id) &&
-            previousDefaultDrillCounts.get(stage.id) !== stage.defaultDrillCount;
-          const slots = previousPlan
-            ? defaultCountChanged
-              ? resizePlanSlots(previousPlan.slots, stage.defaultDrillCount)
-              : previousPlan.slots
-            : createPlanSlots(stage.defaultDrillCount);
-
-          return {
-            stageId: stage.id,
-            slots: slots.map((slot) => {
-              if (!slot.drillId) {
-                return { drillId: null, modificationSelections: {} };
-              }
-
-              const drill = drillsById.get(slot.drillId);
-              if (!drill || !drill.availableStageIds.includes(stage.id)) {
-                return { drillId: null, modificationSelections: {} };
-              }
-
-              const modificationSelections = reconcileModificationSelections(
-                slot.modificationSelections,
-                drill,
-                data.catalog.modifications,
-                mapping,
-              );
-              return { ...slot, modificationSelections };
-            }),
-          };
-        }),
-    );
-    this.stageDefaultDrillCounts = new Map(
-      data.catalog.stages.map((stage) => [stage.id, stage.defaultDrillCount]),
-    );
+    this.stagePlans.set(reconciled.stagePlans);
+    this.selectedLabelIds.set(reconciled.selectedLabelIds);
+    this.stageDefaultDrillCounts = new Map(reconciled.defaultDrillCounts);
   }
 
   private resetCopyStatus(): void {
     this.copied.set(false);
     this.copyError.set(null);
   }
-}
-
-function createPlanSlot(): PlanSlot {
-  return { drillId: null, modificationSelections: {} };
-}
-
-function createPlanSlots(count: number): PlanSlot[] {
-  if (!Number.isSafeInteger(count) || count < 0 || count > MAX_DRILL_COUNT_PER_STAGE) {
-    throw new RangeError(`Drill count must be between 0 and ${MAX_DRILL_COUNT_PER_STAGE}.`);
-  }
-  return Array.from({ length: count }, createPlanSlot);
-}
-
-function resizePlanSlots(currentSlots: PlanSlot[], count: number): PlanSlot[] {
-  const slots = currentSlots.slice(0, count);
-  slots.push(...createPlanSlots(count - slots.length));
-  return slots;
 }
