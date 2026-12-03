@@ -27,6 +27,7 @@ export interface LabelDataChangeRequest {
   selector: 'app-training-data-labels-editor',
   imports: [AffectedDrillsSummary, SearchField, TranslatePipe],
   templateUrl: './training-data-labels-editor.html',
+  styleUrl: './training-data-labels-editor.css',
 })
 export class TrainingDataLabelsEditor implements OnChanges {
   private readonly translate = inject(TranslateService);

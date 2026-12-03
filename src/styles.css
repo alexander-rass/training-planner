@@ -325,16 +325,10 @@ app-root .label-detail-card {
   border-color: #b8cdbb;
 }
 
-app-root .stage-editor-fields,
-app-root .label-editor-fields {
+app-root .stage-editor-fields {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(8rem, 1fr);
   gap: 0.75rem;
-}
-
-app-root .label-editor-fields {
-  grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr) auto;
-  align-items: end;
 }
 
 app-root .modification-editor-fields,
@@ -775,10 +769,6 @@ app-root .delete-button {
     flex-direction: row;
   }
 
-  app-root .label-editor-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   app-root .stage-delete-actions,
   app-root .label-delete-actions,
   app-root .modification-delete-actions {
@@ -803,7 +793,6 @@ app-root .delete-button {
 }
 
 @media (max-width: 43.75rem) {
-  app-root .label-editor-fields,
   app-root .stage-editor-fields,
   app-root .modification-editor-fields,
   app-root .modification-option-row {
@@ -845,10 +834,6 @@ app-root .delete-button {
   }
 
   app-root .stage-editor-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  app-root .label-editor-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 
