@@ -1,0 +1,14 @@
+<div class="affected-drills-summary">
+  @if (drills.length > 0) {
+    <p class="message error" role="alert">
+      {{ drills.length > 4 ? manyMessage : usedMessage }}
+    </p>
+    <ul>
+      @for (drill of visibleDrills(); track drill.id) {
+        <li>{{ drill.title }}</li>
+      }
+    </ul>
+  } @else if (unusedMessage) {
+    <p>{{ unusedMessage }}</p>
+  }
+</div>

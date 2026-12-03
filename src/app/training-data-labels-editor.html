@@ -8,11 +8,7 @@
   <div class="label-manager">
     @if (selectedLabel()) {
       <div class="editor-page-navigation">
-        <button
-          class="text-button label-back-button"
-          type="button"
-          (click)="returnToLabelList()"
-        >
+        <button class="text-button label-back-button" type="button" (click)="returnToLabelList()">
           {{ 'editor.backToLabels' | translate }}
         </button>
       </div>
@@ -35,10 +31,7 @@
     <div class="label-editor-list">
       @for (label of filteredLabels(); track label.id) {
         @if (selectedLabel()) {
-          <section
-            class="label-editor-row label-detail-card"
-            [attr.aria-label]="label.label"
-          >
+          <section class="label-editor-row label-detail-card" [attr.aria-label]="label.label">
             <div class="label-editor-fields">
               <label class="editor-field">
                 <span>{{ 'editor.labelName' | translate }}</span>
@@ -75,34 +68,22 @@
                 role="group"
                 [attr.aria-label]="'editor.deleteLabel' | translate"
               >
-                @if (drillsUsingLabel(label.id).length > 4) {
-                  <p class="message error" role="alert">
-                    {{
-                      'editor.labelUsedMany'
-                        | translate
-                          : { label: label.label, count: drillsUsingLabel(label.id).length }
-                    }}
-                  </p>
-                  <ul>
-                    @for (drill of drillsUsingLabel(label.id).slice(0, 2); track drill.id) {
-                      <li>{{ drill.title }}</li>
-                    }
-                  </ul>
-                } @else if (drillsUsingLabel(label.id).length > 0) {
-                  <p class="message error" role="alert">
-                    {{
-                      'editor.labelUsed'
-                        | translate: { label: label.label, count: drillsUsingLabel(label.id).length }
-                    }}
-                  </p>
-                  <ul>
-                    @for (drill of drillsUsingLabel(label.id); track drill.id) {
-                      <li>{{ drill.title }}</li>
-                    }
-                  </ul>
-                } @else if (!trainingData.catalog.mainFilterLabelIds.includes(label.id)) {
-                  <p>{{ 'editor.labelUnused' | translate }}</p>
-                }
+                <app-affected-drills-summary
+                  [drills]="drillsUsingLabel(label.id)"
+                  [usedMessage]="
+                    'editor.labelUsed'
+                      | translate: { label: label.label, count: drillsUsingLabel(label.id).length }
+                  "
+                  [manyMessage]="
+                    'editor.labelUsedMany'
+                      | translate: { label: label.label, count: drillsUsingLabel(label.id).length }
+                  "
+                  [unusedMessage]="
+                    trainingData.catalog.mainFilterLabelIds.includes(label.id)
+                      ? null
+                      : ('editor.labelUnused' | translate)
+                  "
+                />
 
                 @if (trainingData.catalog.mainFilterLabelIds.includes(label.id)) {
                   <p class="message error" role="alert">

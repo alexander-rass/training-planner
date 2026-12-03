@@ -44,44 +44,26 @@
             role="group"
             [attr.aria-label]="'editor.deleteModification' | translate"
           >
-            @if (drillsUsingModification(modification.id).length > 4) {
-              <p class="message error" role="alert">
-                {{
-                  'editor.modificationUsedMany'
-                    | translate
-                      : {
-                          label: modification.label,
-                          count: drillsUsingModification(modification.id).length,
-                        }
-                }}
-              </p>
-              <ul>
-                @for (
-                  drill of drillsUsingModification(modification.id).slice(0, 2);
-                  track drill.id
-                ) {
-                  <li>{{ drill.title }}</li>
-                }
-              </ul>
-            } @else if (drillsUsingModification(modification.id).length > 0) {
-              <p class="message error" role="alert">
-                {{
-                  'editor.modificationUsed'
-                    | translate
-                      : {
-                          label: modification.label,
-                          count: drillsUsingModification(modification.id).length,
-                        }
-                }}
-              </p>
-              <ul>
-                @for (drill of drillsUsingModification(modification.id); track drill.id) {
-                  <li>{{ drill.title }}</li>
-                }
-              </ul>
-            } @else {
-              <p>{{ 'editor.modificationUnused' | translate }}</p>
-            }
+            <app-affected-drills-summary
+              [drills]="drillsUsingModification(modification.id)"
+              [usedMessage]="
+                'editor.modificationUsed'
+                  | translate
+                    : {
+                        label: modification.label,
+                        count: drillsUsingModification(modification.id).length,
+                      }
+              "
+              [manyMessage]="
+                'editor.modificationUsedMany'
+                  | translate
+                    : {
+                        label: modification.label,
+                        count: drillsUsingModification(modification.id).length,
+                      }
+              "
+              [unusedMessage]="'editor.modificationUnused' | translate"
+            />
 
             @if (drillsUsingModification(modification.id).length > 0) {
               <label class="select-control">

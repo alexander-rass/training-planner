@@ -12,10 +12,11 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Drill, MAX_DRILL_COUNT_PER_STAGE, StageDefinition, TrainingData } from './training-data';
 import { nextAvailableId } from './editor-utils';
 import { TranslationMessage } from './translation-message';
+import { AffectedDrillsSummary } from './affected-drills-summary';
 
 @Component({
   selector: 'app-training-data-stages-editor',
-  imports: [TranslatePipe],
+  imports: [AffectedDrillsSummary, TranslatePipe],
   templateUrl: './training-data-stages-editor.html',
 })
 export class TrainingDataStagesEditor implements OnChanges {

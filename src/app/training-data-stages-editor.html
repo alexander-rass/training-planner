@@ -77,33 +77,18 @@
               role="group"
               [attr.aria-label]="'editor.deleteStage' | translate"
             >
-              @if (drillsUsingStage(stage.id).length > 4) {
-                <p class="message error" role="alert">
-                  {{
-                    'editor.stageUsedMany'
-                      | translate: { label: stage.label, count: drillsUsingStage(stage.id).length }
-                  }}
-                </p>
-                <ul>
-                  @for (drill of drillsUsingStage(stage.id).slice(0, 2); track drill.id) {
-                    <li>{{ drill.title }}</li>
-                  }
-                </ul>
-              } @else if (drillsUsingStage(stage.id).length > 0) {
-                <p class="message error" role="alert">
-                  {{
-                    'editor.stageUsed'
-                      | translate: { label: stage.label, count: drillsUsingStage(stage.id).length }
-                  }}
-                </p>
-                <ul>
-                  @for (drill of drillsUsingStage(stage.id); track drill.id) {
-                    <li>{{ drill.title }}</li>
-                  }
-                </ul>
-              } @else {
-                <p>{{ 'editor.stageUnused' | translate }}</p>
-              }
+              <app-affected-drills-summary
+                [drills]="drillsUsingStage(stage.id)"
+                [usedMessage]="
+                  'editor.stageUsed'
+                    | translate: { label: stage.label, count: drillsUsingStage(stage.id).length }
+                "
+                [manyMessage]="
+                  'editor.stageUsedMany'
+                    | translate: { label: stage.label, count: drillsUsingStage(stage.id).length }
+                "
+                [unusedMessage]="'editor.stageUnused' | translate"
+              />
 
               @if (drillsUsingStage(stage.id).length > 0) {
                 <label class="select-control">

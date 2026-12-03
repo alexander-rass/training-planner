@@ -13,6 +13,7 @@ import { filterByQuery, nextAvailableId, replaceReferenceId } from './editor-uti
 import { SearchField } from './search-field';
 import { Drill, LabelDefinition, TrainingData } from './training-data';
 import { TranslationMessage } from './translation-message';
+import { AffectedDrillsSummary } from './affected-drills-summary';
 
 export interface LabelDataChangeRequest {
   trainingData: TrainingData;
@@ -24,7 +25,7 @@ export interface LabelDataChangeRequest {
 
 @Component({
   selector: 'app-training-data-labels-editor',
-  imports: [SearchField, TranslatePipe],
+  imports: [AffectedDrillsSummary, SearchField, TranslatePipe],
   templateUrl: './training-data-labels-editor.html',
 })
 export class TrainingDataLabelsEditor implements OnChanges {

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { filterByQuery, nextAvailableId, replaceReferenceId } from './editor-utils';
+import { AffectedDrillsSummary } from './affected-drills-summary';
 import { SearchField } from './search-field';
 import { Drill, ModificationDefinition, TrainingData } from './training-data';
 import { ModificationSelectionMapping } from './training-plan';
@@ -22,7 +23,7 @@ export interface ModificationDataChangeRequest {
 
 @Component({
   selector: 'app-training-data-modifications-editor',
-  imports: [SearchField, TranslatePipe],
+  imports: [AffectedDrillsSummary, SearchField, TranslatePipe],
   templateUrl: './training-data-modifications-editor.html',
 })
 export class TrainingDataModificationsEditor implements OnChanges {
