@@ -50,11 +50,11 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ### 1. Refactoring
 
-The editor shell and dedicated screens are established, and modification-selection reconciliation has been extracted into a tested pure helper. Deletion flows now share a presentational affected-drills summary while retaining entity-specific reassignment behavior in their screens. Stage-order controls, label-editor field/card/heading styling, and modification search/add controls, including responsive rules, have been moved into their component stylesheets.
+The editor shell and dedicated screens are established, and modification-selection reconciliation has been extracted into a tested pure helper. Deletion flows now share a presentational affected-drills summary while retaining entity-specific reassignment behavior in their screens. Stage-order controls, selected Labels screen field/card/heading styles, and the Modifications screen's unique manager, detail, option-editing, and drill-assignment styles have been moved into component stylesheets with their responsive rules.
 
-Continue in small, verifiable increments:
+Continue in cohesive, verifiable screen-level increments. Prefer migrating a screen's uniquely owned styles and responsive rules together rather than moving isolated selectors. Keep genuinely shared styles global.
 
-1. Continue auditing screen-owned styles and move them from the global stylesheet into their owning components where Angular style scoping permits. Keep genuinely shared styles global, move responsive rules with their controls, and use existing tests and Playwright smoke tests as safety nets.
+1. Migrate the remaining screen-owned styles in cohesive screen-level slices. The largest group is the Drills screen's browser, detail form, coaching points, and searchable label/modification assignments; a few stage- and label-specific layout rules also remain. Leave shared editor controls and layout rules global, and use existing tests and Playwright smoke tests as safety nets.
 
 ### 2. Validate the real trainer workflow
 
