@@ -125,172 +125,55 @@
         }
       </fieldset>
 
-      <fieldset class="drill-assignment-group drill-label-assignments">
-        <legend>{{ 'editor.labels' | translate }}</legend>
-        <div class="drill-assignment-list">
-          @for (label of assignedLabels(drill); track label.id) {
-            <div class="drill-assignment-row">
-              <span>{{ label.label }}</span>
-              <button
-                class="text-button delete-button"
-                type="button"
-                [disabled]="isLoading"
-                [attr.aria-label]="
-                  'editor.removeLabelFromDrillAria' | translate: { label: label.label }
-                "
-                (click)="removeLabelFromDrill(drill, label.id)"
-              >
-                {{ 'editor.removeFromDrill' | translate }}
-              </button>
-            </div>
-          } @empty {
-            <p class="editor-hint">{{ 'editor.noAssignedLabels' | translate }}</p>
-          }
-        </div>
-        <button
-          class="copy-button"
-          type="button"
-          [disabled]="isLoading"
-          [attr.aria-expanded]="assignmentPicker() === 'labels'"
-          aria-controls="label-assignment-picker"
-          (click)="toggleAssignmentPicker('labels')"
-        >
-          {{
-            assignmentPicker() === 'labels'
-              ? ('editor.closeAssignmentPicker' | translate)
-              : ('editor.addLabelToDrill' | translate)
-          }}
-        </button>
+      <app-drill-assignment-list
+        class="drill-label-assignments"
+        [legend]="'editor.labels' | translate"
+        [assignedItems]="assignedLabels(drill)"
+        [availableItems]="availableLabelsForDrill(drill)"
+        [searchLabel]="'editor.searchLabels' | translate"
+        [noAssignedMessage]="'editor.noAssignedLabels' | translate"
+        [noCatalogItemsMessage]="'editor.noLabels' | translate"
+        [noSearchMatchesMessage]="'editor.noLabelSearchMatches' | translate"
+        [addMessage]="'editor.addLabelToDrill' | translate"
+        [closeMessage]="'editor.closeAssignmentPicker' | translate"
+        [addAriaMessage]="'editor.addLabelToDrillAria'"
+        [removeAriaMessage]="'editor.removeLabelFromDrillAria'"
+        pickerId="label-assignment-picker"
+        [pickerOpen]="assignmentPicker() === 'labels'"
+        [searchQuery]="assignmentSearchQuery()"
+        [disabled]="isLoading"
+        [catalogItemCount]="trainingData.catalog.labels.length"
+        [hasUnassignedItems]="hasUnassignedLabels(drill)"
+        (pickerToggle)="toggleAssignmentPicker('labels')"
+        (searchQueryChange)="onAssignmentSearchChanged($event)"
+        (itemAdd)="addLabelToDrill(drill, $event)"
+        (itemRemove)="removeLabelFromDrill(drill, $event)"
+      />
 
-        @if (assignmentPicker() === 'labels') {
-          <section
-            id="label-assignment-picker"
-            class="drill-assignment-picker"
-            role="region"
-            aria-labelledby="label-assignment-picker-heading"
-          >
-            <h4 id="label-assignment-picker-heading">
-              {{ 'editor.addLabelToDrill' | translate }}
-            </h4>
-            <app-search-field
-              [label]="'editor.searchLabels' | translate"
-              [query]="assignmentSearchQuery()"
-              [disabled]="isLoading"
-              (queryChange)="onAssignmentSearchChanged($event)"
-            />
-            <div class="drill-assignment-picker-list">
-              @for (label of availableLabelsForDrill(drill); track label.id) {
-                <div class="drill-assignment-option">
-                  <span>{{ label.label }}</span>
-                  <button
-                    class="text-button"
-                    type="button"
-                    [disabled]="isLoading"
-                    [attr.aria-label]="
-                      'editor.addLabelToDrillAria' | translate: { label: label.label }
-                    "
-                    (click)="addLabelToDrill(drill, label.id)"
-                  >
-                    {{ 'editor.addToDrill' | translate }}
-                  </button>
-                </div>
-              } @empty {
-                @if (trainingData.catalog.labels.length === 0) {
-                  <p class="editor-hint">{{ 'editor.noLabels' | translate }}</p>
-                } @else if (hasUnassignedLabels(drill)) {
-                  <p class="editor-hint">{{ 'editor.noLabelSearchMatches' | translate }}</p>
-                } @else {
-                  <p class="editor-hint">{{ 'editor.allItemsAssigned' | translate }}</p>
-                }
-              }
-            </div>
-          </section>
-        }
-      </fieldset>
-
-      <fieldset class="drill-assignment-group drill-modification-assignments">
-        <legend>{{ 'editor.drillModifications' | translate }}</legend>
-        <div class="drill-assignment-list">
-          @for (modification of assignedModifications(drill); track modification.id) {
-            <div class="drill-assignment-row">
-              <span>{{ modification.label }}</span>
-              <button
-                class="text-button delete-button"
-                type="button"
-                [disabled]="isLoading"
-                [attr.aria-label]="
-                  'editor.removeModificationFromDrillAria'
-                    | translate: { label: modification.label }
-                "
-                (click)="removeModificationFromDrill(drill, modification.id)"
-              >
-                {{ 'editor.removeFromDrill' | translate }}
-              </button>
-            </div>
-          } @empty {
-            <p class="editor-hint">{{ 'editor.noAssignedModifications' | translate }}</p>
-          }
-        </div>
-        <button
-          class="copy-button"
-          type="button"
-          [disabled]="isLoading"
-          [attr.aria-expanded]="assignmentPicker() === 'modifications'"
-          aria-controls="modification-assignment-picker"
-          (click)="toggleAssignmentPicker('modifications')"
-        >
-          {{
-            assignmentPicker() === 'modifications'
-              ? ('editor.closeAssignmentPicker' | translate)
-              : ('editor.addModificationToDrill' | translate)
-          }}
-        </button>
-
-        @if (assignmentPicker() === 'modifications') {
-          <section
-            id="modification-assignment-picker"
-            class="drill-assignment-picker"
-            role="region"
-            aria-labelledby="modification-assignment-picker-heading"
-          >
-            <h4 id="modification-assignment-picker-heading">
-              {{ 'editor.addModificationToDrill' | translate }}
-            </h4>
-            <app-search-field
-              [label]="'editor.searchModifications' | translate"
-              [query]="assignmentSearchQuery()"
-              [disabled]="isLoading"
-              (queryChange)="onAssignmentSearchChanged($event)"
-            />
-            <div class="drill-assignment-picker-list">
-              @for (modification of availableModificationsForDrill(drill); track modification.id) {
-                <div class="drill-assignment-option">
-                  <span>{{ modification.label }}</span>
-                  <button
-                    class="text-button"
-                    type="button"
-                    [disabled]="isLoading"
-                    [attr.aria-label]="
-                      'editor.addModificationToDrillAria' | translate: { label: modification.label }
-                    "
-                    (click)="addModificationToDrill(drill, modification.id)"
-                  >
-                    {{ 'editor.addToDrill' | translate }}
-                  </button>
-                </div>
-              } @empty {
-                @if (trainingData.catalog.modifications.length === 0) {
-                  <p class="editor-hint">{{ 'editor.noModifications' | translate }}</p>
-                } @else if (hasUnassignedModifications(drill)) {
-                  <p class="editor-hint">{{ 'editor.noModificationMatches' | translate }}</p>
-                } @else {
-                  <p class="editor-hint">{{ 'editor.allItemsAssigned' | translate }}</p>
-                }
-              }
-            </div>
-          </section>
-        }
-      </fieldset>
+      <app-drill-assignment-list
+        class="drill-modification-assignments"
+        [legend]="'editor.drillModifications' | translate"
+        [assignedItems]="assignedModifications(drill)"
+        [availableItems]="availableModificationsForDrill(drill)"
+        [searchLabel]="'editor.searchModifications' | translate"
+        [noAssignedMessage]="'editor.noAssignedModifications' | translate"
+        [noCatalogItemsMessage]="'editor.noModifications' | translate"
+        [noSearchMatchesMessage]="'editor.noModificationMatches' | translate"
+        [addMessage]="'editor.addModificationToDrill' | translate"
+        [closeMessage]="'editor.closeAssignmentPicker' | translate"
+        [addAriaMessage]="'editor.addModificationToDrillAria'"
+        [removeAriaMessage]="'editor.removeModificationFromDrillAria'"
+        pickerId="modification-assignment-picker"
+        [pickerOpen]="assignmentPicker() === 'modifications'"
+        [searchQuery]="assignmentSearchQuery()"
+        [disabled]="isLoading"
+        [catalogItemCount]="trainingData.catalog.modifications.length"
+        [hasUnassignedItems]="hasUnassignedModifications(drill)"
+        (pickerToggle)="toggleAssignmentPicker('modifications')"
+        (searchQueryChange)="onAssignmentSearchChanged($event)"
+        (itemAdd)="addModificationToDrill(drill, $event)"
+        (itemRemove)="removeModificationFromDrill(drill, $event)"
+      />
     </div>
   </section>
 } @else {

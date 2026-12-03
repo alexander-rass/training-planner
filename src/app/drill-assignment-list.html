@@ -1,0 +1,72 @@
+<fieldset class="drill-assignment-group">
+  <legend>{{ legend }}</legend>
+  <div class="drill-assignment-list">
+    @for (item of assignedItems; track item.id) {
+      <div class="drill-assignment-row">
+        <span>{{ item.label }}</span>
+        <button
+          class="text-button delete-button"
+          type="button"
+          [disabled]="disabled"
+          [attr.aria-label]="removeAriaMessage | translate: { label: item.label }"
+          (click)="itemRemove.emit(item.id)"
+        >
+          {{ 'editor.removeFromDrill' | translate }}
+        </button>
+      </div>
+    } @empty {
+      <p class="editor-hint">{{ noAssignedMessage }}</p>
+    }
+  </div>
+  <button
+    class="copy-button"
+    type="button"
+    [disabled]="disabled"
+    [attr.aria-expanded]="pickerOpen"
+    [attr.aria-controls]="pickerId"
+    (click)="pickerToggle.emit()"
+  >
+    {{ pickerOpen ? closeMessage : addMessage }}
+  </button>
+
+  @if (pickerOpen) {
+    <section
+      [id]="pickerId"
+      class="drill-assignment-picker"
+      role="region"
+      [attr.aria-labelledby]="pickerId + '-heading'"
+    >
+      <h4 [id]="pickerId + '-heading'">{{ addMessage }}</h4>
+      <app-search-field
+        [label]="searchLabel"
+        [query]="searchQuery"
+        [disabled]="disabled"
+        (queryChange)="searchQueryChange.emit($event)"
+      />
+      <div class="drill-assignment-picker-list">
+        @for (item of availableItems; track item.id) {
+          <div class="drill-assignment-option">
+            <span>{{ item.label }}</span>
+            <button
+              class="text-button"
+              type="button"
+              [disabled]="disabled"
+              [attr.aria-label]="addAriaMessage | translate: { label: item.label }"
+              (click)="itemAdd.emit(item.id)"
+            >
+              {{ 'editor.addToDrill' | translate }}
+            </button>
+          </div>
+        } @empty {
+          @if (catalogItemCount === 0) {
+            <p class="editor-hint">{{ noCatalogItemsMessage }}</p>
+          } @else if (hasUnassignedItems) {
+            <p class="editor-hint">{{ noSearchMatchesMessage }}</p>
+          } @else {
+            <p class="editor-hint">{{ 'editor.allItemsAssigned' | translate }}</p>
+          }
+        }
+      </div>
+    </section>
+  }
+</fieldset>

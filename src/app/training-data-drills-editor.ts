@@ -10,8 +10,8 @@ import {
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { filterByQuery } from './editor-utils';
+import { DrillAssignmentList } from './drill-assignment-list';
 import { MarkdownDescriptionEditor } from './markdown-description-editor';
-import { SearchField } from './search-field';
 import {
   Drill,
   LabelDefinition,
@@ -34,7 +34,7 @@ export interface DrillDataChangeRequest {
 
 @Component({
   selector: 'app-training-data-drills-editor',
-  imports: [MarkdownDescriptionEditor, SearchField, TranslatePipe],
+  imports: [DrillAssignmentList, MarkdownDescriptionEditor, TranslatePipe],
   templateUrl: './training-data-drills-editor.html',
   styleUrl: './training-data-drills-editor.css',
 })
