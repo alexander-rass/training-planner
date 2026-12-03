@@ -50,11 +50,11 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ### 1. Refactoring
 
-The editor shell and dedicated screens are established, and modification-selection reconciliation has been extracted into a tested pure helper. Deletion flows now share a presentational affected-drills summary while retaining entity-specific reassignment behavior in their screens.
+The editor shell and dedicated screens are established, and modification-selection reconciliation has been extracted into a tested pure helper. Deletion flows now share a presentational affected-drills summary while retaining entity-specific reassignment behavior in their screens. The stage-order controls and their responsive rules are the first screen-specific styles moved into a component stylesheet.
 
 Continue in small, verifiable increments:
 
-1. Audit screen-owned styles and move them from the global stylesheet into their owning components where Angular style scoping permits. Keep genuinely shared styles global, and migrate incrementally with existing tests and Playwright smoke tests as safety nets.
+1. Continue auditing screen-owned styles and move them from the global stylesheet into their owning components where Angular style scoping permits. Keep genuinely shared styles global, move responsive rules with their controls, and use existing tests and Playwright smoke tests as safety nets.
 
 ### 2. Validate the real trainer workflow
 

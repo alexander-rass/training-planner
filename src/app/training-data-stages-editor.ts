@@ -18,6 +18,7 @@ import { AffectedDrillsSummary } from './affected-drills-summary';
   selector: 'app-training-data-stages-editor',
   imports: [AffectedDrillsSummary, TranslatePipe],
   templateUrl: './training-data-stages-editor.html',
+  styleUrl: './training-data-stages-editor.css',
 })
 export class TrainingDataStagesEditor implements OnChanges {
   private readonly translate = inject(TranslateService);

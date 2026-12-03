@@ -1,0 +1,29 @@
+.stage-order-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stage-order-controls > span {
+  margin-right: auto;
+  color: #5b6b61;
+  font-size: 0.9rem;
+}
+
+.stage-order-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 53rem) {
+  .stage-order-controls {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 38rem) {
+  .stage-order-controls > span {
+    width: 100%;
+  }
+}
