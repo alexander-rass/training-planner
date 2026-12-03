@@ -1,3 +1,12 @@
+.label-manager-page > .editor-page-heading {
+  justify-content: flex-start;
+}
+
+.label-detail-card {
+  max-width: 48rem;
+  border-color: #b8cdbb;
+}
+
 .label-editor-fields {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr) auto;

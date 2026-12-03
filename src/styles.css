@@ -229,10 +229,6 @@ app-root .editor-page-heading {
   justify-content: space-between;
 }
 
-app-root .label-manager-page > .editor-page-heading {
-  justify-content: flex-start;
-}
-
 app-root .stage-manager,
 app-root .label-manager,
 app-root .modification-manager {
@@ -311,11 +307,6 @@ app-root .modification-editor-row {
   border: 1px solid #dce5dc;
   border-radius: 0.65rem;
   background: #fff;
-}
-
-app-root .label-detail-card {
-  max-width: 48rem;
-  border-color: #b8cdbb;
 }
 
 app-root .stage-editor-fields {

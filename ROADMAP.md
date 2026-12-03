@@ -50,7 +50,7 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ### 1. Refactoring
 
-The editor shell and dedicated screens are established, and modification-selection reconciliation has been extracted into a tested pure helper. Deletion flows now share a presentational affected-drills summary while retaining entity-specific reassignment behavior in their screens. Stage-order controls, label-editor fields, and modification search/add controls, including responsive rules, have been moved into their component stylesheets.
+The editor shell and dedicated screens are established, and modification-selection reconciliation has been extracted into a tested pure helper. Deletion flows now share a presentational affected-drills summary while retaining entity-specific reassignment behavior in their screens. Stage-order controls, label-editor field/card/heading styling, and modification search/add controls, including responsive rules, have been moved into their component stylesheets.
 
 Continue in small, verifiable increments:
 
