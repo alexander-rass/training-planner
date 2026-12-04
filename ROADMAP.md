@@ -54,11 +54,11 @@ See [`README.md`](./README.md) for the current data format, local commands, and 
 
 ## Suggested roadmap
 
-### 0. Alpha 0.1.0 release
+### 0. Alpha 0.2.0 release
 
-The first alpha is released as `0.1.0`, a pre-stability milestone rather than a final `1.0.0` release.
+The first alpha is released as `0.2.0`, a pre-stability milestone rather than a final `1.0.0` release.
 
-- Package metadata and the in-app footer use version `0.1.0`.
+- Package metadata and the in-app footer use version `0.2.0`.
 - Deployment remains an explicit manual step. CI is not required for this project or this release.
 - No browser persistence or unrelated product workflow changes are included.
 

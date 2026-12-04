@@ -41,7 +41,7 @@ describe('App', () => {
     const footerPrivacyButton = compiled.querySelector(
       '.page-footer .toggle-privacy-policy-button',
     ) as HTMLButtonElement;
-    expect(compiled.querySelector('.page-footer')?.textContent).toContain('Version 0.1.0');
+    expect(compiled.querySelector('.page-footer')?.textContent).toContain('Version 0.2.0');
     expect(
       (compiled.querySelector('.page-footer a') as HTMLAnchorElement)?.href,
     ).toBe('https://github.com/alexander-rass/training-planner');
