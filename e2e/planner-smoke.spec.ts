@@ -99,6 +99,20 @@ test('edits and exports JSON while preserving optional diagram data', async ({ p
 });
 
 test('uploads, previews, exports, and deletes drill images', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: (data: ShareData) => Boolean(data.files?.length),
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (data: ShareData) => {
+        document.documentElement.dataset.sharedImageNames =
+          data.files?.map((file) => file.name).join('|') ?? '';
+        document.documentElement.dataset.sharedText = data.text ?? '';
+      },
+    });
+  });
   await loadSampleDataset(page);
   await page.getByRole('button', { name: 'Edit data' }).click();
   await page.locator('.drills-section-card').click();
@@ -117,7 +131,7 @@ test('uploads, previews, exports, and deletes drill images', async ({ page }) =>
     return canvas.toDataURL('image/png').split(',')[1] ?? '';
   });
   await expect(page.getByRole('button', { name: 'Choose images' })).toBeVisible();
-  const outputLimit = page.getByLabel('Max image size (MB)');
+  const outputLimit = page.getByLabel('Max image size after resizing (MB)');
   await expect(outputLimit).toHaveValue('0.4');
   await page.locator('.editor-images input[type="file"]').setInputFiles({
     name: 'training-photo.png',
@@ -163,6 +177,23 @@ test('uploads, previews, exports, and deletes drill images', async ({ page }) =>
     'src',
     firstSource!,
   );
+
+  await page.getByRole('button', { name: 'Share all images together' }).click();
+  const batchShare = await page.locator('html').evaluate((element) => ({
+    names: element.getAttribute('data-shared-image-names') ?? '',
+    text: element.getAttribute('data-shared-text') ?? '',
+  }));
+  expect(batchShare.names.split('|')).toHaveLength(2);
+  expect(batchShare.text).toContain('4-Cone Passing Diamond — Image 1 of 2');
+  expect(batchShare.text).toContain('4-Cone Passing Diamond — Image 2 of 2');
+
+  await page.getByRole('button', { name: 'Share image 1 of 2 for 4-Cone Passing Diamond' }).click();
+  const individualShare = await page.locator('html').evaluate((element) => ({
+    names: element.getAttribute('data-shared-image-names') ?? '',
+    text: element.getAttribute('data-shared-text') ?? '',
+  }));
+  expect(individualShare.names.split('|')).toHaveLength(1);
+  expect(individualShare.text).toBe('4-Cone Passing Diamond — Image 1 of 2');
 
   await page.getByRole('button', { name: 'Edit data' }).click();
   await page.locator('.drills-section-card').click();

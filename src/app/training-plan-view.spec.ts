@@ -94,6 +94,26 @@ describe('TrainingPlanView', () => {
     const image = compiled.querySelector('.drill-image-gallery img') as HTMLImageElement;
     expect(image.getAttribute('src')).toBe('data:image/jpeg;base64,/9j/AA==');
     expect(image.alt).toContain('Passing for U11');
+    expect(compiled.querySelectorAll('.share-image-item')).toHaveLength(1);
+    expect(compiled.querySelector('.share-image-item a')?.getAttribute('download')).toBe(
+      'drill-1-passing-for-u11-image-1-of-1.jpg',
+    );
+    expect(compiled.querySelector('.share-images [role="status"]')?.textContent).toContain(
+      'Das Teilen von Bildern wird hier nicht unterstützt.',
+    );
+
+    const countInput = compiled.querySelector('.count-control input') as HTMLInputElement;
+    countInput.value = '2';
+    countInput.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const secondDrillSelect = compiled.querySelectorAll('.slot .select-control select')[1];
+    if (!(secondDrillSelect instanceof HTMLSelectElement)) {
+      throw new Error('Expected a second drill selection control.');
+    }
+    secondDrillSelect.value = 'drill-001';
+    secondDrillSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(compiled.querySelectorAll('.share-image-item')).toHaveLength(1);
   });
 
   it('reassigns selected plan options when a modification is reassigned', () => {

@@ -104,9 +104,7 @@
                     @if ((drill.images ?? []).length > 0) {
                       <div
                         class="drill-image-gallery"
-                        [attr.aria-label]="
-                          'drills.imagesAria' | translate: { title: drill.title }
-                        "
+                        [attr.aria-label]="'drills.imagesAria' | translate: { title: drill.title }"
                       >
                         @for (image of drill.images ?? []; track image.id; let index = $index) {
                           <img
@@ -208,6 +206,74 @@
       <p class="copy-success" role="status">{{ 'share.copied' | translate }}</p>
     }
     @if (copyError(); as error) {
+      <p class="message error" role="alert">{{ error.key | translate: error.params }}</p>
+    }
+
+    @if (plannedImages().length > 0) {
+      <div class="share-images">
+        <h3>{{ 'share.imagesHeading' | translate }}</h3>
+        <p>{{ 'share.imagesDescription' | translate }}</p>
+        @if (nativeFileSharingAvailable) {
+          <button class="copy-button" type="button" (click)="shareAllPlannedImages()">
+            {{ 'share.shareAllImages' | translate }}
+          </button>
+        } @else {
+          <p class="empty-share" role="status">{{ 'share.fileShareUnavailable' | translate }}</p>
+        }
+
+        <div class="share-image-list">
+          @for (image of plannedImages(); track image.drill.id + '-' + image.image.id) {
+            <div class="share-image-item">
+              <img [src]="imageSource(image.image)" alt="" loading="lazy" />
+              <div class="share-image-caption">
+                <strong>{{ image.drill.title }}</strong>
+                <span>
+                  {{ 'share.imageCaption' | translate: { order: image.order, total: image.total } }}
+                </span>
+              </div>
+              <div class="share-image-actions">
+                @if (nativeFileSharingAvailable) {
+                  <button
+                    class="text-button"
+                    type="button"
+                    [attr.aria-label]="
+                      'share.shareImageAria'
+                        | translate
+                          : {
+                              title: image.drill.title,
+                              order: image.order,
+                              total: image.total,
+                            }
+                    "
+                    (click)="sharePlannedImage(image)"
+                  >
+                    {{ 'share.shareImage' | translate }}
+                  </button>
+                }
+                <a
+                  class="text-button"
+                  [href]="imageSource(image.image)"
+                  [download]="imageFilename(image)"
+                  [attr.aria-label]="
+                    'share.downloadImageAria'
+                      | translate
+                        : {
+                            title: image.drill.title,
+                            order: image.order,
+                            total: image.total,
+                          }
+                  "
+                >
+                  {{ 'share.downloadImage' | translate }}
+                </a>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (imageShareError(); as error) {
       <p class="message error" role="alert">{{ error.key | translate: error.params }}</p>
     }
   </section>

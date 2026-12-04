@@ -11,6 +11,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MarkdownPipe } from './markdown.pipe';
 import {
   Drill,
+  DrillImage,
   MAX_DRILL_COUNT_PER_STAGE,
   ModificationDefinition,
   StageDefinition,
@@ -27,6 +28,14 @@ import {
 } from './training-plan';
 import { TrainingDataStore } from './training-data-store';
 import { TranslationMessage } from './translation-message';
+
+interface PlannedImageShare {
+  drill: Drill;
+  image: DrillImage;
+  drillOrder: number;
+  order: number;
+  total: number;
+}
 
 @Component({
   selector: 'app-training-plan-view',
@@ -50,9 +59,46 @@ export class TrainingPlanView implements OnChanges {
   protected readonly maxDrillCount = MAX_DRILL_COUNT_PER_STAGE;
   protected readonly selectedLabelIds = signal<ReadonlySet<string>>(new Set());
   protected readonly stagePlans = signal<StagePlan[]>([]);
+  protected readonly plannedImages = computed(() => {
+    const data = this.trainingData();
+    if (!data) {
+      return [];
+    }
+
+    const drillsById = new Map(data.drills.map((drill) => [drill.id, drill]));
+    const seenDrillIds = new Set<string>();
+    const selectedDrills: Drill[] = [];
+    for (const stagePlan of this.stagePlans()) {
+      for (const slot of stagePlan.slots) {
+        if (!slot.drillId || seenDrillIds.has(slot.drillId)) {
+          continue;
+        }
+
+        const drill = drillsById.get(slot.drillId);
+        if (!drill?.images?.length) {
+          continue;
+        }
+
+        seenDrillIds.add(drill.id);
+        selectedDrills.push(drill);
+      }
+    }
+
+    return selectedDrills.flatMap((drill, drillIndex) =>
+      (drill.images ?? []).map((image, imageIndex) => ({
+        drill,
+        image,
+        drillOrder: drillIndex + 1,
+        order: imageIndex + 1,
+        total: drill.images?.length ?? 0,
+      })),
+    );
+  });
+  protected readonly nativeFileSharingAvailable = this.detectNativeFileSharing();
   protected readonly planError = signal<TranslationMessage | null>(null);
   protected readonly copied = signal(false);
   protected readonly copyError = signal<TranslationMessage | null>(null);
+  protected readonly imageShareError = signal<TranslationMessage | null>(null);
   protected readonly whatsappMessage = computed(() => {
     const data = this.trainingData();
     const translatedLabel = this.translatedCoachingPointsLabel();
@@ -249,6 +295,43 @@ export class TrainingPlanView implements OnChanges {
     }
   }
 
+  protected imageSource(image: DrillImage): string {
+    return `data:${image.mimeType};base64,${image.base64}`;
+  }
+
+  protected imageFilename(item: PlannedImageShare): string {
+    const title = item.drill.title
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const extension = item.image.mimeType === 'image/jpeg' ? 'jpg' : 'png';
+    return `drill-${item.drillOrder}-${title || 'image'}-image-${item.order}-of-${item.total}.${extension}`;
+  }
+
+  protected async shareAllPlannedImages(): Promise<void> {
+    const images = this.plannedImages();
+    if (images.length === 0) {
+      return;
+    }
+
+    this.imageShareError.set(null);
+    await this.shareFiles({
+      files: images.map((image) => this.toFile(image)),
+      text: images.map((image) => this.imageCaption(image)).join('\n'),
+    });
+  }
+
+  protected async sharePlannedImage(image: PlannedImageShare): Promise<void> {
+    this.imageShareError.set(null);
+    await this.shareFiles({
+      files: [this.toFile(image)],
+      text: this.imageCaption(image),
+      title: image.drill.title,
+    });
+  }
+
   private resetPlan(): void {
     const data = this.trainingData();
     this.selectedLabelIds.set(new Set());
@@ -308,5 +391,65 @@ export class TrainingPlanView implements OnChanges {
   private resetCopyStatus(): void {
     this.copied.set(false);
     this.copyError.set(null);
+    this.imageShareError.set(null);
+  }
+
+  private detectNativeFileSharing(): boolean {
+    if (
+      typeof navigator === 'undefined' ||
+      typeof File === 'undefined' ||
+      typeof navigator.share !== 'function' ||
+      typeof navigator.canShare !== 'function'
+    ) {
+      return false;
+    }
+
+    return navigator.canShare({
+      files: [new File([], 'share-check.jpg', { type: 'image/jpeg' })],
+    });
+  }
+
+  private async shareFiles(data: ShareData): Promise<void> {
+    if (
+      typeof navigator === 'undefined' ||
+      typeof navigator.share !== 'function' ||
+      typeof navigator.canShare !== 'function' ||
+      !navigator.canShare(data)
+    ) {
+      this.imageShareError.set({ key: 'share.fileShareUnavailable' });
+      return;
+    }
+
+    try {
+      await navigator.share(data);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+
+      this.imageShareError.set({ key: 'share.fileShareFailed' });
+    }
+  }
+
+  private toFile(item: PlannedImageShare): File {
+    const binary = atob(item.image.base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+
+    return new File([bytes], this.imageFilename(item), { type: item.image.mimeType });
+  }
+
+  private imageCaption(item: PlannedImageShare): string {
+    const position = this.translate.instant('share.imageCaption', {
+      order: item.order,
+      total: item.total,
+    });
+    if (typeof position !== 'string' || position.trim().length === 0) {
+      throw new Error('The image position translation must be a non-empty string.');
+    }
+
+    return `${item.drill.title} — ${position}`;
   }
 }

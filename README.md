@@ -11,6 +11,7 @@ For suggested next steps and context to carry into a new Copilot session, see [`
 - Choose drills and per-drill modification options for each stage. Stage order and default drill counts come from the data.
 - Preview and copy the plan as formatted WhatsApp text, including descriptions, coaching points, and selected modifications.
 - Attach up to five JPEG or PNG images to a drill, preview them while planning, and remove them from the editor. New uploads are converted to JPEG and downscaled to a configurable per-image output limit (default 0.4 MB, range 0.1–20 MB); each original upload may be up to 20 MB. The output limit affects only new uploads, and images on one drill may total up to 50 MB. Images are stored as Base64 in the JSON.
+- Share images for selected drills together or one at a time through the browser's native share sheet, with drill titles and image numbers in the shared text. Download images individually if native file sharing is unavailable.
 - Add and delete drills, and edit their titles, available stages, and labels in an in-memory working copy.
 - Add, edit, reorder, and delete coaching points for each drill.
 - Manage reusable modifications and their options, and choose which drills use each modification. Deletion warns about affected drills, supports cancellation or reassignment, and can map selected options so the current plan is preserved where possible.

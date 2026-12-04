@@ -306,7 +306,17 @@
     "copiedButton": "Kopiert",
     "copied": "Nachricht kopiert. Du kannst sie jetzt in WhatsApp einfügen.",
     "previewAria": "Formatierte Vorschau der WhatsApp-Nachricht",
-    "empty": "Wähle mindestens eine Übung aus, um die Nachricht zu erstellen."
+    "empty": "Wähle mindestens eine Übung aus, um die Nachricht zu erstellen.",
+    "imagesHeading": "Übungsbilder in diesem Trainingsplan",
+    "imagesDescription": "Kopiere zuerst den Trainingsplantext oben. Teile dann alle geplanten Bilder zusammen oder einzeln. Der mitgesendete Text nennt Übungstitel und Bildnummer; Ziel-Apps können Bildunterschriften anders darstellen.",
+    "shareAllImages": "Alle Bilder zusammen teilen",
+    "shareImage": "Bild teilen",
+    "downloadImage": "Herunterladen",
+    "imageCaption": "Bild {{order}} von {{total}}",
+    "shareImageAria": "Bild {{order}} von {{total}} für {{title}} teilen",
+    "downloadImageAria": "Bild {{order}} von {{total}} für {{title}} herunterladen",
+    "fileShareUnavailable": "Das Teilen von Bildern wird hier nicht unterstützt. Lade die Bilder unten herunter und füge sie manuell an.",
+    "fileShareFailed": "Das Teilen-Menü konnte nicht geöffnet werden. Du kannst die Bilder stattdessen unten herunterladen."
   },
   "welcome": {
     "heading": "Trainingsdaten laden oder neu beginnen",

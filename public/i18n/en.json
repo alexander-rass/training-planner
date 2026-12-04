@@ -306,7 +306,17 @@
     "copiedButton": "Copied",
     "copied": "Message copied. You can paste it into WhatsApp.",
     "previewAria": "Formatted WhatsApp message preview",
-    "empty": "Select at least one drill to generate the message."
+    "empty": "Select at least one drill to generate the message.",
+    "imagesHeading": "Drill images in this plan",
+    "imagesDescription": "Copy the plan text above, then share all planned images together or one at a time. The shared text identifies each drill and image number; receiving apps may display captions differently.",
+    "shareAllImages": "Share all images together",
+    "shareImage": "Share image",
+    "downloadImage": "Download",
+    "imageCaption": "Image {{order}} of {{total}}",
+    "shareImageAria": "Share image {{order}} of {{total}} for {{title}}",
+    "downloadImageAria": "Download image {{order}} of {{total}} for {{title}}",
+    "fileShareUnavailable": "Native image sharing is not available here. Download images below and attach them manually.",
+    "fileShareFailed": "Could not open the share sheet. You can download the images below instead."
   },
   "welcome": {
     "heading": "Load training data or start from scratch",
