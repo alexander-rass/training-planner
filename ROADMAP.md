@@ -44,6 +44,7 @@ Important current constraints:
 - Replacing a dataset warns before discarding edits that have not been exported. Deleting a drill clears any selected plan slots for it.
 - A drill may be unassigned from all stages. Blank datasets can be created without loading JSON; editing remains transient and must be exported before refreshing.
 - Stage order/default drill counts can be edited in the stage manager. The app does not yet provide a diagram editor.
+- Drills do not yet support attached photos. Preserve the existing optional `diagram` field when adding a separate drill-image field; do not treat photos as diagrams or render arbitrary Markdown images.
 - Training content remains in the language authored in its JSON file. Only the app interface is localized.
 - Markdown is rendered for descriptions/coaching points, but raw HTML and Markdown images are not rendered. Do not bypass Angular's normal HTML sanitization or load arbitrary external images.
 - The current MIT intent includes the app, handcrafted training data, and the edited AI-generated icon. Third-party dependencies and third-party names/logos/material may have separate rights.
@@ -83,9 +84,22 @@ The alpha should receive real tester feedback before any additional refactoring 
 
 Use the app to create and share a few actual sessions. Record friction points and decide which optional features below would solve a real problem. Keep the current lightweight workflow if it is sufficient.
 
-### 4. Design and add drill diagrams
+### 4. Add drill photos in small increments
 
-The user has identified diagrams as a future feature, with fixed entries such as players and goals placed freely. Agree on the diagram format before implementing it.
+Trainer feedback identified actual drill photos—not editable pitch diagrams—as essential. Keep images attached directly to drills in training JSON. Upload and preview should work locally in the browser; do not add server upload or browser persistence. Preserve optional diagram data unchanged.
+
+Suggested sequence:
+
+1. **Upload, preview, and delete.** Add a drill-level `images` array to the validated JSON model. Let the trainer upload images from the drill editor, delete attached images, and preview them in planning mode. Ensure imported images remain available through editing and JSON export, and add focused validation and UI tests. Agree the initial accepted image format, data representation, and practical file/count limits before implementation; this increment does not resize or compress uploads, so warn that original photos can make the JSON large.
+2. **Downsize and encode.** Convert uploaded photos in-browser to a chosen, widely supported format (JPEG is a reasonable initial candidate), constrain dimensions and quality, and validate the resulting payload size. Agree measurable limits before coding and test that large camera photos are reduced without breaking image orientation or export. Retain the original only if a concrete editing need justifies its extra storage.
+3. **Share images with the plan.** Add native file sharing of selected/plan images alongside the formatted plan text where the browser supports it. Detect file-sharing support and provide a clear fallback (copy text and download images separately). Verify the actual text-and-image result with WhatsApp on target iOS and Android devices; browser share-sheet support alone does not guarantee consistent WhatsApp behavior.
+4. **Consider further image controls from tester feedback.** Captions/alt text, image ordering, replacing an image, or limits on the number of images are possible follow-ups, not assumptions for the initial upload workflow.
+
+Do not embed images in Markdown or permit arbitrary external image URLs. Keep normal Angular sanitization, validate the image data and metadata on load/export, and keep images independent of the optional `diagram` field.
+
+### 5. Design and add drill diagrams
+
+Editable diagrams remain a separate possible future feature; photo support does not imply that diagrams are required. If trainer feedback identifies a need, agree on the diagram format before implementation.
 
 Suggested sequence:
 
@@ -95,11 +109,11 @@ Suggested sequence:
 
 Prefer normalized coordinates and known element types over arbitrary executable markup or unrestricted image URLs. Do not assume which elements or editing gestures are required; confirm them with the trainer.
 
-### 5. Consider session-plan refinements only when needed
+### 6. Consider session-plan refinements only when needed
 
 Possible additions include durations, a plan title/date, changing stage order, duplicating drills, or saving/restoring a draft. These are not part of the current pilot. Decide each independently; in particular, ask before adding browser persistence or changing the fixed-stage workflow.
 
-### 6. Improve data and release confidence
+### 7. Improve data and release confidence
 
 - Add a check that every preloaded dataset listed in the catalog exists and passes the same schema/reference validation used at runtime.
 - Keep focused tests for loading, replacement confirmation, editor operations, reference cleanup, WhatsApp formatting, localization, and JSON export.
