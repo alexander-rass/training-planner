@@ -15,7 +15,7 @@ Implemented:
 - Filter drills by data-defined labels, select drills for stages, and choose per-drill modifications.
 - Add/delete drills and edit their titles, available stages, and label assignments in an in-memory working copy.
 - Add, edit, reorder, and delete coaching points for each drill.
-- Attach JPEG or PNG images to a drill, preview them in planning mode, and remove them in the editor. Images remain in the JSON as Base64; uploads are not resized in this increment.
+- Attach JPEG or PNG images to a drill, preview them in planning mode, and remove them in the editor. Newly uploaded images are converted to JPEG and downscaled to a configurable per-image size target before being stored as Base64.
 - Manage labels: create, rename, and delete labels; assign them to drills; choose main-filter labels; and handle deletion of used labels with warnings, reassignment, or cancellation.
 - Manage reusable modifications: create and rename modifications and options, assign modifications to drills, and delete or reassign used modifications with option mapping. Valid selected-plan options are preserved where possible.
 - Manage stages: add and rename stages, change their order and default drill counts, and delete them with a usage warning and reassignment or unassignment.
@@ -45,7 +45,7 @@ Important current constraints:
 - Replacing a dataset warns before discarding edits that have not been exported. Deleting a drill clears any selected plan slots for it.
 - A drill may be unassigned from all stages. Blank datasets can be created without loading JSON; editing remains transient and must be exported before refreshing.
 - Stage order/default drill counts can be edited in the stage manager. The app does not yet provide a diagram editor.
-- Drill photos are separate from the optional `diagram` field. The initial limits are five images per drill, 20 MB per image, and 50 MB total per drill; the upload is not resized yet.
+- Drill photos are separate from the optional `diagram` field. The initial limits are five images per drill, 20 MB per original upload, and 50 MB total per drill. New uploads are converted to JPEG and downscaled using the configured per-image size target.
 - Training content remains in the language authored in its JSON file. Only the app interface is localized.
 - Markdown is rendered for descriptions/coaching points, but raw HTML and Markdown images are not rendered. Do not bypass Angular's normal HTML sanitization or load arbitrary external images.
 - The current MIT intent includes the app, handcrafted training data, and the edited AI-generated icon. Third-party dependencies and third-party names/logos/material may have separate rights.
@@ -91,8 +91,8 @@ Trainer feedback identified actual drill photos—not editable pitch diagrams—
 
 Suggested sequence:
 
-1. **Complete — upload, preview, and delete.** The validated drill-level `images` array stores JPEG/PNG MIME type and Base64 data, validates image metadata and limits, and supports upload/removal in the editor plus preview in planning mode. Limits are five images per drill, 20 MB per image, and 50 MB total per drill. Original uploads are not resized, so JSON exports can become large.
-2. **Downsize and encode.** Convert uploaded photos in-browser to a chosen, widely supported format (JPEG is a reasonable initial candidate), constrain dimensions and quality, and validate the resulting payload size. Agree measurable limits before coding and test that large camera photos are reduced without breaking image orientation or export. Retain the original only if a concrete editing need justifies its extra storage.
+1. **Complete — upload, preview, and delete.** The validated drill-level `images` array stores JPEG/PNG MIME type and Base64 data, validates image metadata and limits, and supports upload/removal in the editor plus preview in planning mode. Limits are five images per drill, 20 MB per original upload, and 50 MB total per drill.
+2. **Complete — downsize and encode.** New JPEG/PNG uploads are converted in-browser to JPEG and resized until they fit the configured maximum output size. The editable target defaults to 0.4 MB and ranges from 0.1 to 20 MB. It applies only to new uploads; existing images remain unchanged. Preserve image orientation and validate the resulting payload size.
 3. **Share images with the plan.** Add native file sharing of selected/plan images alongside the formatted plan text where the browser supports it. Detect file-sharing support and provide a clear fallback (copy text and download images separately). Verify the actual text-and-image result with WhatsApp on target iOS and Android devices; browser share-sheet support alone does not guarantee consistent WhatsApp behavior.
 4. **Consider further image controls from tester feedback.** Captions/alt text, image ordering, replacing an image, or limits on the number of images are possible follow-ups, not assumptions for the initial upload workflow.
 

@@ -15,15 +15,18 @@ import { MarkdownDescriptionEditor } from './markdown-description-editor';
 import {
   Drill,
   DrillImage,
+  DEFAULT_IMAGE_OUTPUT_LIMIT_MB,
   LabelDefinition,
   MAX_IMAGES_PER_DRILL,
   MAX_IMAGE_SIZE_BYTES,
   MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES,
+  MIN_IMAGE_OUTPUT_LIMIT_MB,
   ModificationDefinition,
   StageDefinition,
   TrainingData,
   base64ByteLength,
 } from './training-data';
+import { downsampleImage } from './image-downsampling';
 import { TranslationMessage } from './translation-message';
 
 export interface DrillEditorFilterState {
@@ -58,10 +61,11 @@ export class TrainingDataDrillsEditor implements OnChanges {
   protected readonly assignmentPicker = signal<'labels' | 'modifications' | null>(null);
   protected readonly assignmentSearchQuery = signal('');
   protected readonly isAddingImages = signal(false);
+  protected readonly imageOutputLimitMb = signal(DEFAULT_IMAGE_OUTPUT_LIMIT_MB);
   protected readonly maxImagesPerDrill = MAX_IMAGES_PER_DRILL;
   protected readonly maxImageSizeMegabytes = MAX_IMAGE_SIZE_BYTES / 1_000_000;
-  protected readonly maxTotalImageSizeMegabytes =
-    MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES / 1_000_000;
+  protected readonly maxTotalImageSizeMegabytes = MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES / 1_000_000;
+  protected readonly minImageOutputLimitMb = MIN_IMAGE_OUTPUT_LIMIT_MB;
   private readonly pendingNewDrillId = signal<string | null>(null);
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -307,19 +311,7 @@ export class TrainingDataDrillsEditor implements OnChanges {
       return;
     }
 
-    const currentSize = currentImages.reduce(
-      (total, image) => total + base64ByteLength(image.base64),
-      0,
-    );
-    const selectedSize = files.reduce((total, file) => total + file.size, 0);
-    if (currentSize + selectedSize > MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES) {
-      this.validationError.emit({
-        key: 'editor.imageTotalSizeLimit',
-        params: { max: MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES / 1_000_000 },
-      });
-      return;
-    }
-
+    const maxOutputBytes = Math.round(this.imageOutputLimitMb() * 1_000_000);
     this.isAddingImages.set(true);
     let images: DrillImage[];
     try {
@@ -332,23 +324,60 @@ export class TrainingDataDrillsEditor implements OnChanges {
         }
         const id = nextAvailableId(`${drill.id}-image`, imageIds);
         imageIds.push(id);
-        images.push({
-          id,
-          mimeType: file.type,
-          base64: await fileToBase64(file),
-        });
+        const processedImage = await downsampleImage(file, maxOutputBytes);
+        images.push({ id, ...processedImage });
       }
     } catch {
-      this.validationError.emit({ key: 'editor.imageReadFailed' });
+      this.validationError.emit({ key: 'editor.imageProcessingFailed' });
       return;
     } finally {
       this.isAddingImages.set(false);
+    }
+
+    const currentSize = currentImages.reduce(
+      (total, image) => total + base64ByteLength(image.base64),
+      0,
+    );
+    const processedSize = images.reduce(
+      (total, image) => total + base64ByteLength(image.base64),
+      0,
+    );
+    if (currentSize + processedSize > MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES) {
+      this.validationError.emit({
+        key: 'editor.imageTotalSizeLimit',
+        params: { max: MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES / 1_000_000 },
+      });
+      return;
     }
 
     this.updateDrill(drill.id, (current) => ({
       ...current,
       images: [...(current.images ?? []), ...images],
     }));
+  }
+
+  protected onImageOutputLimitChanged(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const value = Number(input.value);
+    if (
+      !Number.isFinite(value) ||
+      value < MIN_IMAGE_OUTPUT_LIMIT_MB ||
+      value > this.maxImageSizeMegabytes
+    ) {
+      input.value = String(this.imageOutputLimitMb());
+      this.validationError.emit({
+        key: 'editor.imageOutputLimitRange',
+        params: { min: MIN_IMAGE_OUTPUT_LIMIT_MB, max: this.maxImageSizeMegabytes },
+      });
+      return;
+    }
+
+    this.imageOutputLimitMb.set(value);
+    this.validationError.emit(null);
   }
 
   protected deleteDrillImage(drill: Drill, imageId: string): void {
@@ -565,14 +594,4 @@ export class TrainingDataDrillsEditor implements OnChanges {
 
 function isSupportedImageType(value: string): value is DrillImage['mimeType'] {
   return value === 'image/jpeg' || value === 'image/png';
-}
-
-async function fileToBase64(file: File): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const chunks: string[] = [];
-  const chunkSize = 0x8000;
-  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    chunks.push(String.fromCharCode(...bytes.subarray(offset, offset + chunkSize)));
-  }
-  return btoa(chunks.join(''));
 }

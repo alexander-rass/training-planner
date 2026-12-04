@@ -56,7 +56,10 @@ test('cancels modification deletion, then reassigns it and preserves the selecte
   await deletionPanel.getByRole('button', { name: 'Delete modification' }).click();
   await page.getByRole('button', { name: 'Return to planner' }).click();
 
-  await expect(page.getByLabel('Intensity / pace')).toHaveValue('medium');
+  const warmup = page.locator('.stage').filter({
+    has: page.getByRole('heading', { name: 'Warm-up' }),
+  });
+  await expect(warmup.getByLabel('Intensity / pace')).toHaveValue('medium');
   await expect(
     page.getByRole('region', { name: 'Formatted WhatsApp message preview' }),
   ).toContainText('Medium');
@@ -101,18 +104,43 @@ test('uploads, previews, exports, and deletes drill images', async ({ page }) =>
   await page.locator('.drills-section-card').click();
   await page.getByRole('button', { name: '4-Cone Passing Diamond' }).click();
 
-  const imageBase64 =
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0y8AAAAASUVORK5CYII=';
+  const imageBase64 = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 32;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      throw new Error('Canvas is unavailable.');
+    }
+    context.fillStyle = '#287348';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png').split(',')[1] ?? '';
+  });
   await expect(page.getByRole('button', { name: 'Choose images' })).toBeVisible();
+  const outputLimit = page.getByLabel('Max image size (MB)');
+  await expect(outputLimit).toHaveValue('0.4');
   await page.locator('.editor-images input[type="file"]').setInputFiles({
     name: 'training-photo.png',
     mimeType: 'image/png',
     buffer: Buffer.from(imageBase64, 'base64'),
   });
-  await expect(page.locator('.editor-image-item img')).toHaveAttribute(
-    'src',
-    `data:image/png;base64,${imageBase64}`,
+  const firstPreview = page.locator('.editor-image-item img').first();
+  await expect(firstPreview).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  const firstSource = await firstPreview.getAttribute('src');
+  expect(firstSource).not.toBeNull();
+  expect(Buffer.from(firstSource!.split(',')[1]!, 'base64').byteLength).toBeLessThanOrEqual(
+    400_000,
   );
+
+  await outputLimit.fill('2');
+  await outputLimit.press('Tab');
+  await page.locator('.editor-images input[type="file"]').setInputFiles({
+    name: 'second-training-photo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(imageBase64, 'base64'),
+  });
+  await expect(page.locator('.editor-image-item')).toHaveCount(2);
+  await expect(firstPreview).toHaveAttribute('src', firstSource!);
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export edited JSON' }).click();
@@ -122,25 +150,28 @@ test('uploads, previews, exports, and deletes drill images', async ({ page }) =>
   const exported = JSON.parse(await readFile(downloadPath!, 'utf8')) as {
     drills: Array<{ id: string; images: Array<{ mimeType: string; base64: string }> }>;
   };
-  expect(exported.drills.find((drill) => drill.id === 'drill-001')?.images).toEqual([
-    expect.objectContaining({ mimeType: 'image/png', base64: imageBase64 }),
-  ]);
+  const exportedImages = exported.drills.find((drill) => drill.id === 'drill-001')?.images ?? [];
+  expect(exportedImages).toHaveLength(2);
+  expect(exportedImages[0]?.mimeType).toBe('image/jpeg');
+  expect(exportedImages[0]?.base64).toBe(firstSource!.split(',')[1]);
+  expect(exportedImages[1]?.mimeType).toBe('image/jpeg');
 
   await page.getByRole('button', { name: 'Return to planner' }).click();
   await selectSampleDrill(page);
-  await expect(page.locator('.drill-image-gallery img')).toHaveAttribute(
+  await expect(page.locator('.drill-image-gallery img')).toHaveCount(2);
+  await expect(page.locator('.drill-image-gallery img').first()).toHaveAttribute(
     'src',
-    `data:image/png;base64,${imageBase64}`,
+    firstSource!,
   );
 
   await page.getByRole('button', { name: 'Edit data' }).click();
   await page.locator('.drills-section-card').click();
   await page.getByRole('button', { name: '4-Cone Passing Diamond' }).click();
   await page.getByRole('button', { name: 'Delete image 1' }).click();
-  await expect(page.locator('.editor-image-item')).toHaveCount(0);
+  await expect(page.locator('.editor-image-item')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Return to planner' }).click();
-  await expect(page.locator('.drill-image-gallery')).toHaveCount(0);
+  await expect(page.locator('.drill-image-gallery img')).toHaveCount(1);
 });
 
 test('keeps the editor controls within common viewport widths', async ({ page }) => {

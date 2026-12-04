@@ -68,9 +68,7 @@
                   class="text-button delete-button"
                   type="button"
                   [disabled]="isLoading || isAddingImages()"
-                  [attr.aria-label]="
-                    'editor.deleteDrillImage' | translate: { order: index + 1 }
-                  "
+                  [attr.aria-label]="'editor.deleteDrillImage' | translate: { order: index + 1 }"
                   (click)="deleteDrillImage(drill, image.id)"
                 >
                   {{ 'editor.deleteImage' | translate }}
@@ -79,14 +77,28 @@
             }
           </div>
         }
-        <button
-          class="copy-button image-upload-button"
-          type="button"
-          [disabled]="isLoading || isAddingImages()"
-          (click)="imageInput.click()"
-        >
-          {{ 'editor.uploadImages' | translate }}
-        </button>
+        <div class="image-upload-controls">
+          <button
+            class="copy-button image-upload-button"
+            type="button"
+            [disabled]="isLoading || isAddingImages()"
+            (click)="imageInput.click()"
+          >
+            {{ 'editor.uploadImages' | translate }}
+          </button>
+          <label class="editor-field image-output-limit">
+            <span>{{ 'editor.imageOutputLimit' | translate }}</span>
+            <input
+              type="number"
+              [min]="minImageOutputLimitMb"
+              [max]="maxImageSizeMegabytes"
+              step="0.1"
+              [value]="imageOutputLimitMb()"
+              [disabled]="isLoading || isAddingImages()"
+              (change)="onImageOutputLimitChanged($event)"
+            />
+          </label>
+        </div>
         <input
           #imageInput
           type="file"

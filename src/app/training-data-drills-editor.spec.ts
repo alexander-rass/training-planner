@@ -143,6 +143,12 @@ describe('TrainingDataDrillsEditor', () => {
       'data:image/png;base64,iVBORw0KGgo=',
     );
 
+    const outputLimit = compiled.querySelector('.image-output-limit input') as HTMLInputElement;
+    outputLimit.value = '2';
+    outputLimit.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(store.trainingData()?.drills[0]?.images?.[0]?.base64).toBe('iVBORw0KGgo=');
+
     (compiled.querySelector('.editor-image-item button') as HTMLButtonElement).click();
     fixture.detectChanges();
 

@@ -9,6 +9,8 @@ export const MAX_DRILL_COUNT_PER_STAGE = 100;
 export const MAX_IMAGES_PER_DRILL = 5;
 export const MAX_IMAGE_SIZE_BYTES = 20_000_000;
 export const MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES = 50_000_000;
+export const DEFAULT_IMAGE_OUTPUT_LIMIT_MB = 0.4;
+export const MIN_IMAGE_OUTPUT_LIMIT_MB = 0.1;
 
 export interface TrainingCatalog {
   stages: StageDefinition[];
@@ -144,9 +146,8 @@ export function parseTrainingData(value: unknown, fallbackName = 'Training data'
       drill['coachingPoints'] === undefined
         ? undefined
         : asStringList(drill['coachingPoints'], `${path}.coachingPoints`);
-    const images = (drill['images'] === undefined
-      ? []
-      : asArray(drill['images'], `${path}.images`)
+    const images = (
+      drill['images'] === undefined ? [] : asArray(drill['images'], `${path}.images`)
     ).map((imageValue, imageIndex) => {
       const imagePath = `${path}.images[${imageIndex}]`;
       const image = asRecord(imageValue, imagePath);
@@ -392,13 +393,8 @@ function isBase64(value: string): boolean {
   );
 }
 
-function matchesImageMimeType(
-  base64: string,
-  mimeType: 'image/jpeg' | 'image/png',
-): boolean {
-  return mimeType === 'image/jpeg'
-    ? base64.startsWith('/9j/')
-    : base64.startsWith('iVBORw0KGgo');
+function matchesImageMimeType(base64: string, mimeType: 'image/jpeg' | 'image/png'): boolean {
+  return mimeType === 'image/jpeg' ? base64.startsWith('/9j/') : base64.startsWith('iVBORw0KGgo');
 }
 
 function isSupportedImageMimeType(value: unknown): value is DrillImage['mimeType'] {
