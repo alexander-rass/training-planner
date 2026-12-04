@@ -101,6 +101,25 @@
                       class="description markdown-content"
                       [innerHTML]="drill.descriptionMarkdown | markdown"
                     ></div>
+                    @if ((drill.images ?? []).length > 0) {
+                      <div
+                        class="drill-image-gallery"
+                        [attr.aria-label]="
+                          'drills.imagesAria' | translate: { title: drill.title }
+                        "
+                      >
+                        @for (image of drill.images ?? []; track image.id; let index = $index) {
+                          <img
+                            [src]="'data:' + image.mimeType + ';base64,' + image.base64"
+                            [alt]="
+                              'drills.imageAlt'
+                                | translate: { title: drill.title, order: index + 1 }
+                            "
+                            loading="lazy"
+                          />
+                        }
+                      </div>
+                    }
                     @if (drill.coachingPoints?.length) {
                       <section class="coaching-points">
                         <h4>{{ 'drills.coachingPoints' | translate }}</h4>

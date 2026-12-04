@@ -20,8 +20,8 @@ describe('TrainingPlanView', () => {
     await firstValueFrom(translate.use('de'));
   });
 
-  function createPlanFixture() {
-    TestBed.inject(TrainingDataStore).load(trainingDataJson);
+  function createPlanFixture(contents = trainingDataJson) {
+    TestBed.inject(TrainingDataStore).load(contents);
     const fixture = TestBed.createComponent(TrainingPlanView);
     fixture.componentRef.setInput('resetToken', 1);
     fixture.detectChanges();
@@ -74,6 +74,26 @@ describe('TrainingPlanView', () => {
     expect((compiled.querySelector('.share .copy-button') as HTMLButtonElement).disabled).toBe(
       false,
     );
+  });
+
+  it('previews attached drill images in planning mode', () => {
+    const data = JSON.parse(trainingDataJson) as {
+      drills: Array<Record<string, unknown>>;
+    };
+    data.drills[0] = {
+      ...data.drills[0],
+      images: [{ id: 'photo-1', mimeType: 'image/jpeg', base64: '/9j/AA==' }],
+    };
+    const fixture = createPlanFixture(JSON.stringify(data));
+    const compiled = fixture.nativeElement as HTMLElement;
+    const drillSelect = compiled.querySelector('.slot .select-control select') as HTMLSelectElement;
+    drillSelect.value = 'drill-001';
+    drillSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const image = compiled.querySelector('.drill-image-gallery img') as HTMLImageElement;
+    expect(image.getAttribute('src')).toBe('data:image/jpeg;base64,/9j/AA==');
+    expect(image.alt).toContain('Passing for U11');
   });
 
   it('reassigns selected plan options when a modification is reassigned', () => {

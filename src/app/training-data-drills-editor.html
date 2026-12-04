@@ -43,6 +43,64 @@
         />
       </div>
 
+      <fieldset class="editor-images">
+        <legend>{{ 'editor.images' | translate }}</legend>
+        <p class="editor-hint">
+          {{
+            'editor.imageUploadHelp'
+              | translate
+                : {
+                    maxCount: maxImagesPerDrill,
+                    maxFileSize: maxImageSizeMegabytes,
+                    maxTotalSize: maxTotalImageSizeMegabytes,
+                  }
+          }}
+        </p>
+        @if ((drill.images ?? []).length > 0) {
+          <div class="editor-image-list">
+            @for (image of drill.images ?? []; track image.id; let index = $index) {
+              <figure class="editor-image-item">
+                <img [src]="imageSource(image)" alt="" />
+                <figcaption>
+                  {{ 'editor.drillImageOrder' | translate: { order: index + 1 } }}
+                </figcaption>
+                <button
+                  class="text-button delete-button"
+                  type="button"
+                  [disabled]="isLoading || isAddingImages()"
+                  [attr.aria-label]="
+                    'editor.deleteDrillImage' | translate: { order: index + 1 }
+                  "
+                  (click)="deleteDrillImage(drill, image.id)"
+                >
+                  {{ 'editor.deleteImage' | translate }}
+                </button>
+              </figure>
+            }
+          </div>
+        }
+        <button
+          class="copy-button image-upload-button"
+          type="button"
+          [disabled]="isLoading || isAddingImages()"
+          (click)="imageInput.click()"
+        >
+          {{ 'editor.uploadImages' | translate }}
+        </button>
+        <input
+          #imageInput
+          type="file"
+          accept="image/jpeg,image/png"
+          multiple
+          hidden
+          [disabled]="isLoading || isAddingImages()"
+          (change)="onDrillImagesSelected(drill, $event)"
+        />
+        @if (isAddingImages()) {
+          <p role="status">{{ 'editor.readingImages' | translate }}</p>
+        }
+      </fieldset>
+
       <fieldset class="editor-coaching-points">
         <legend>{{ 'editor.coachingPoints' | translate }}</legend>
         <div class="editor-coaching-point-list">

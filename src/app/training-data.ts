@@ -6,6 +6,9 @@ export interface TrainingData {
 }
 
 export const MAX_DRILL_COUNT_PER_STAGE = 100;
+export const MAX_IMAGES_PER_DRILL = 5;
+export const MAX_IMAGE_SIZE_BYTES = 20_000_000;
+export const MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES = 50_000_000;
 
 export interface TrainingCatalog {
   stages: StageDefinition[];
@@ -46,7 +49,14 @@ export interface Drill {
   descriptionMarkdown: string;
   coachingPoints?: string[];
   modificationIds: string[];
+  images?: DrillImage[];
   diagram?: unknown;
+}
+
+export interface DrillImage {
+  id: string;
+  mimeType: 'image/jpeg' | 'image/png';
+  base64: string;
 }
 
 export class TrainingDataValidationError extends Error {
@@ -134,6 +144,59 @@ export function parseTrainingData(value: unknown, fallbackName = 'Training data'
       drill['coachingPoints'] === undefined
         ? undefined
         : asStringList(drill['coachingPoints'], `${path}.coachingPoints`);
+    const images = (drill['images'] === undefined
+      ? []
+      : asArray(drill['images'], `${path}.images`)
+    ).map((imageValue, imageIndex) => {
+      const imagePath = `${path}.images[${imageIndex}]`;
+      const image = asRecord(imageValue, imagePath);
+      const mimeType = image['mimeType'];
+      if (!isSupportedImageMimeType(mimeType)) {
+        invalid('validation.imageMimeType', { path: `${imagePath}.mimeType` });
+      }
+
+      const base64 = asString(image['base64'], `${imagePath}.base64`);
+      if (!isBase64(base64)) {
+        invalid('validation.imageBase64', { path: `${imagePath}.base64` });
+      }
+      if (!matchesImageMimeType(base64, mimeType)) {
+        invalid('validation.imageContentType', { path: `${imagePath}.base64` });
+      }
+      const byteLength = base64ByteLength(base64);
+      if (byteLength > MAX_IMAGE_SIZE_BYTES) {
+        invalid('validation.imageSizeLimit', {
+          path: `${imagePath}.base64`,
+          max: MAX_IMAGE_SIZE_BYTES / 1_000_000,
+        });
+      }
+
+      return {
+        id: asNonEmptyString(image['id'], `${imagePath}.id`),
+        mimeType,
+        base64,
+      };
+    });
+    if (images.length > MAX_IMAGES_PER_DRILL) {
+      invalid('validation.imageCountLimit', {
+        path: `${path}.images`,
+        max: MAX_IMAGES_PER_DRILL,
+      });
+    }
+
+    const totalImageBytes = images.reduce(
+      (total, image) => total + base64ByteLength(image.base64),
+      0,
+    );
+    if (totalImageBytes > MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES) {
+      invalid('validation.imageTotalSizeLimit', {
+        path: `${path}.images`,
+        max: MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES / 1_000_000,
+      });
+    }
+    assertUniqueIds(
+      images.map((image) => image.id),
+      `${path}.images`,
+    );
 
     return {
       id: asNonEmptyString(drill['id'], `${path}.id`),
@@ -143,6 +206,7 @@ export function parseTrainingData(value: unknown, fallbackName = 'Training data'
       descriptionMarkdown: asString(drill['descriptionMarkdown'], `${path}.descriptionMarkdown`),
       ...(coachingPoints === undefined ? {} : { coachingPoints }),
       modificationIds: asStringList(drill['modificationIds'], `${path}.modificationIds`),
+      images,
       ...(Object.hasOwn(drill, 'diagram') ? { diagram: drill['diagram'] } : {}),
     };
   });
@@ -313,4 +377,30 @@ function asDrillCount(value: unknown, path: string): number {
 
 function invalid(key: string, params: Record<string, string | number>): never {
   throw new TrainingDataValidationError(key, params);
+}
+
+export function base64ByteLength(value: string): number {
+  const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0;
+  return (value.length * 3) / 4 - padding;
+}
+
+function isBase64(value: string): boolean {
+  return (
+    value.length > 0 &&
+    value.length % 4 === 0 &&
+    /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)
+  );
+}
+
+function matchesImageMimeType(
+  base64: string,
+  mimeType: 'image/jpeg' | 'image/png',
+): boolean {
+  return mimeType === 'image/jpeg'
+    ? base64.startsWith('/9j/')
+    : base64.startsWith('iVBORw0KGgo');
+}
+
+function isSupportedImageMimeType(value: unknown): value is DrillImage['mimeType'] {
+  return value === 'image/jpeg' || value === 'image/png';
 }

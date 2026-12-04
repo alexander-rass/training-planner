@@ -17,8 +17,8 @@
     "hostingViaGitHubPagesListEntry3": "Weitere Informationen finden Sie in der Datenschutzerklärung von GitHub: github.com",
     "dataProcessingHeader": "Datenerfassung innerhalb der Anwendung (Lokale Verarbeitung)",
     "dataProcessingListEntry1": "Keine Cookies & kein Tracking: Diese Anwendung verwendet weder Cookies noch LocalStorage/SessionStorage für Tracking-Zwecke und bindet keine Analyse- oder Werbedienste ein.",
-    "dataProcessingListEntry2": "Keine Server-Speicherung Ihrer Trainingsdaten: Alle Trainingspläne, Übungen und Labels, die Sie in der App erstellen oder bearbeiten, werden ausschließlich temporär im Arbeitsspeicher Ihres eigenen Browsers verarbeitet. Beim Neuladen oder Schließen der Seite werden diese Daten vollständig verworfen.",
-    "dataProcessingListEntry3": "Import und Export von Dateien: Wenn Sie die Funktion zum Herunterladen (Export) oder Hochladen (Import) eigener Datensätze nutzen, findet dieser Vorgang ausschließlich lokal auf Ihrem Endgerät im Browser statt. Es werden zu keinem Zeitpunkt Trainingsdaten an uns oder an externe Server übertragen.",
+    "dataProcessingListEntry2": "Keine Server-Speicherung Ihrer Trainingsdaten: Alle Trainingspläne, Übungen, Labels und Übungsbilder, die Sie in der App erstellen oder bearbeiten, werden ausschließlich temporär im Arbeitsspeicher Ihres eigenen Browsers verarbeitet. Beim Neuladen oder Schließen der Seite werden diese Daten vollständig verworfen.",
+    "dataProcessingListEntry3": "Import und Export von Dateien: Wenn Sie die Funktion zum Herunterladen (Export) oder Hochladen (Import) eigener Datensätze einschließlich eingebetteter Übungsbilder nutzen, findet dieser Vorgang ausschließlich lokal auf Ihrem Endgerät im Browser statt. Es werden zu keinem Zeitpunkt Trainingsdaten an uns oder an externe Server übertragen.",
     "disclaimerHeader": "Haftungsausschluss (Keine medizinische oder sportwissenschaftliche Beratung)",
     "disclaimer": "Diese Anwendung ist ausschließlich ein technisches Werkzeug zur Organisation und Strukturierung von Trainingsplänen. Die enthaltenen Beispielübungen dienen lediglich zu Demonstrationszwecken. Die Nutzung dieses Tools sowie die Durchführung jeglicher Workouts erfolgen auf eigene Gefahr und ersetzen keine professionelle medizinische, physiotherapeutische oder sportwissenschaftliche Beratung.",
     "yourRightsHeader": "Ihre Rechte als betroffene Person",
@@ -224,6 +224,18 @@
     "deleteCoachingPointAria": "Coaching-Punkt {{order}} löschen",
     "noCoachingPoints": "Noch keine Coaching-Punkte. Füge einen hinzu, damit er im Trainingsplan erscheint.",
     "coachingPointRequired": "Ein Coaching-Punkt darf nicht leer sein. Der vorherige Text wurde wiederhergestellt.",
+    "images": "Bilder der Übung",
+    "imageUploadHelp": "Lade bis zu {{maxCount}} JPEG- oder PNG-Bilder hoch. Jede Datei darf höchstens {{maxFileSize}} MB groß sein, alle Bilder zusammen höchstens {{maxTotalSize}} MB. Die Bilder werden nicht verkleinert und in die exportierte JSON-Datei eingebettet.",
+    "uploadImages": "Bilder auswählen",
+    "deleteImage": "Bild löschen",
+    "deleteDrillImage": "Bild {{order}} löschen",
+    "drillImageOrder": "Bild {{order}}",
+    "readingImages": "Bilder werden hinzugefügt...",
+    "imageCountLimit": "Eine Übung kann höchstens {{max}} Bilder enthalten.",
+    "imageTypeUnsupported": "Wähle ausschließlich JPEG- oder PNG-Bilder aus.",
+    "imageSizeLimit": "Jedes Bild darf höchstens {{max}} MB groß sein.",
+    "imageTotalSizeLimit": "Alle Bilder dieser Übung dürfen zusammen höchstens {{max}} MB groß sein.",
+    "imageReadFailed": "Die ausgewählten Bilder konnten nicht gelesen werden. Bitte versuche es erneut.",
     "selectDrill": "Wähle eine Übung zum Bearbeiten aus.",
     "search": "Titel, Beschreibungen, Coaching-Punkte und Labels durchsuchen",
     "filterByStage": "Nach Phase filtern",
@@ -252,7 +264,13 @@
     "nonEmptyArray": "{{path}} muss mindestens einen Eintrag enthalten.",
     "positiveInteger": "{{path}} muss eine positive ganze Zahl sein.",
     "nonNegativeInteger": "{{path}} muss eine nicht-negative ganze Zahl sein.",
-    "drillCountLimit": "{{path}} darf höchstens {{max}} betragen."
+    "drillCountLimit": "{{path}} darf höchstens {{max}} betragen.",
+    "imageMimeType": "{{path}} muss image/jpeg oder image/png sein.",
+    "imageBase64": "{{path}} muss gültige Base64-Daten enthalten.",
+    "imageContentType": "{{path}} entspricht nicht dem angegebenen Bildformat.",
+    "imageSizeLimit": "{{path}} darf {{max}} MB nicht überschreiten.",
+    "imageTotalSizeLimit": "{{path}} darf insgesamt {{max}} MB nicht überschreiten.",
+    "imageCountLimit": "{{path}} darf höchstens {{max}} Bilder enthalten."
   },
   "filters": {
     "heading": "Übungen nach Label filtern",
@@ -272,7 +290,9 @@
     "choose": "Übung auswählen",
     "selectPlaceholder": "Übung auswählen ...",
     "noLabelMatches": "Keine Übung passt zu diesen Labels und dieser Phase.",
-    "coachingPoints": "Coaching-Punkte"
+    "coachingPoints": "Coaching-Punkte",
+    "imagesAria": "Bilder für {{title}}",
+    "imageAlt": "Bild {{order}} für {{title}}"
   },
   "modifications": {
     "chooseOption": "Option auswählen ..."

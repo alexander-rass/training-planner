@@ -17,8 +17,8 @@
     "hostingViaGitHubPagesListEntry3": "For further details, please refer to GitHub’s Privacy Statement: github.com",
     "dataProcessingHeader": "Data Processing Within the Application (Local Processing)",
     "dataProcessingListEntry1": "No Cookies & No Tracking: This application does not use cookies, nor does it use LocalStorage or SessionStorage for tracking purposes. No analytics, advertising, or third-party tracking services are integrated.",
-    "dataProcessingListEntry2": "No Server-Side Storage of Your Workout Data: All workout plans, exercises, and labels that you create or edit in the app are processed exclusively in the temporary memory (RAM) of your own browser. When you reload or close the page, all data is completely discarded.",
-    "dataProcessingListEntry3": "File Import and Export: If you use the feature to download (export) or upload (import) your own datasets, this process takes place exclusively locally on your device within your browser. At no point is any workout data transmitted to us or to external servers.",
+    "dataProcessingListEntry2": "No Server-Side Storage of Your Workout Data: All workout plans, exercises, labels, and drill images that you create or edit in the app are processed exclusively in the temporary memory (RAM) of your own browser. When you reload or close the page, all data is completely discarded.",
+    "dataProcessingListEntry3": "File Import and Export: If you use the feature to download (export) or upload (import) your own datasets, including drill images embedded in JSON, this process takes place exclusively locally on your device within your browser. At no point is any workout data transmitted to us or to external servers.",
     "disclaimerHeader": "Disclaimer (No Medical or Fitness Advice)",
     "disclaimer": "This application is strictly a technical tool for organizing and structuring training routines. The included sample exercises are for demonstration purposes only. The use of this tool and the execution of any workouts are at your own risk and do not replace professional medical, physiotherapeutic, or sports science advice.",
     "yourRightsHeader": "Your Rights as a Data Subject",
@@ -224,6 +224,18 @@
     "deleteCoachingPointAria": "Delete coaching point {{order}}",
     "noCoachingPoints": "No coaching points yet. Add one to include it in the plan.",
     "coachingPointRequired": "A coaching point cannot be blank. The previous text was restored.",
+    "images": "Drill images",
+    "imageUploadHelp": "Upload up to {{maxCount}} JPEG or PNG images. Each file can be up to {{maxFileSize}} MB and all images together up to {{maxTotalSize}} MB. Images are not resized and are embedded in the exported JSON.",
+    "uploadImages": "Choose images",
+    "deleteImage": "Delete image",
+    "deleteDrillImage": "Delete image {{order}}",
+    "drillImageOrder": "Image {{order}}",
+    "readingImages": "Adding images...",
+    "imageCountLimit": "A drill can have up to {{max}} images.",
+    "imageTypeUnsupported": "Choose JPEG or PNG images only.",
+    "imageSizeLimit": "Each image must be no larger than {{max}} MB.",
+    "imageTotalSizeLimit": "All images on this drill must total no more than {{max}} MB.",
+    "imageReadFailed": "The selected images could not be read. Please try again.",
     "selectDrill": "Choose a drill to edit.",
     "search": "Search titles, descriptions, coaching points, and labels",
     "filterByStage": "Filter by stage",
@@ -252,7 +264,13 @@
     "nonEmptyArray": "{{path}} must contain at least one item.",
     "positiveInteger": "{{path}} must be a positive integer.",
     "nonNegativeInteger": "{{path}} must be a non-negative integer.",
-    "drillCountLimit": "{{path}} must not exceed {{max}}."
+    "drillCountLimit": "{{path}} must not exceed {{max}}.",
+    "imageMimeType": "{{path}} must be image/jpeg or image/png.",
+    "imageBase64": "{{path}} must contain valid Base64 data.",
+    "imageContentType": "{{path}} does not match the declared image type.",
+    "imageSizeLimit": "{{path}} must not exceed {{max}} MB.",
+    "imageTotalSizeLimit": "{{path}} must total no more than {{max}} MB.",
+    "imageCountLimit": "{{path}} must contain no more than {{max}} images."
   },
   "filters": {
     "heading": "Filter drills by label",
@@ -272,7 +290,9 @@
     "choose": "Choose a drill",
     "selectPlaceholder": "Select a drill ...",
     "noLabelMatches": "No drills match these labels for this stage.",
-    "coachingPoints": "Coaching points"
+    "coachingPoints": "Coaching points",
+    "imagesAria": "Images for {{title}}",
+    "imageAlt": "Image {{order}} for {{title}}"
   },
   "modifications": {
     "chooseOption": "Choose an option ..."

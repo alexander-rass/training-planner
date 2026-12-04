@@ -21,9 +21,9 @@ describe('TrainingDataDrillsEditor', () => {
     await firstValueFrom(translate.use('de'));
   });
 
-  function createEditorFixture() {
+  function createEditorFixture(contents = trainingDataJson) {
     const store = TestBed.inject(TrainingDataStore);
-    store.load(trainingDataJson);
+    store.load(contents);
     const fixture = TestBed.createComponent(TrainingDataDrillsEditor);
     let filterState: DrillEditorFilterState = { query: '', stageId: '', labelId: '' };
     const validationErrors: (string | null)[] = [];
@@ -125,6 +125,29 @@ describe('TrainingDataDrillsEditor', () => {
     (filtersAfterBack[1] as HTMLSelectElement).dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(compiled.querySelectorAll('.editor-drill-choice')).toHaveLength(2);
+  });
+
+  it('previews and deletes a drill image from the validated working data', () => {
+    const data = JSON.parse(trainingDataJson) as {
+      drills: Array<Record<string, unknown>>;
+    };
+    data.drills[0] = {
+      ...data.drills[0],
+      images: [{ id: 'photo-1', mimeType: 'image/png', base64: 'iVBORw0KGgo=' }],
+    };
+    const { fixture, store } = createEditorFixture(JSON.stringify(data));
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    openFirstDrill(fixture);
+    expect(compiled.querySelector('.editor-image-item img')?.getAttribute('src')).toBe(
+      'data:image/png;base64,iVBORw0KGgo=',
+    );
+
+    (compiled.querySelector('.editor-image-item button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(store.trainingData()?.drills[0]?.images).toEqual([]);
+    expect(compiled.querySelector('.editor-image-item')).toBeNull();
   });
 
   it('searches for and adds or removes labels and modifications in drill details', () => {

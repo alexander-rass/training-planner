@@ -10,6 +10,7 @@ For suggested next steps and context to carry into a new Copilot session, see [`
 - Filter drills by labels. When multiple labels are selected, a drill must have all of them.
 - Choose drills and per-drill modification options for each stage. Stage order and default drill counts come from the data.
 - Preview and copy the plan as formatted WhatsApp text, including descriptions, coaching points, and selected modifications.
+- Attach up to five JPEG or PNG images to a drill, preview them while planning, and remove them from the editor. Images are stored as Base64 in the JSON; original files are not resized. Each image is limited to 20 MB and images on one drill to 50 MB total.
 - Add and delete drills, and edit their titles, available stages, and labels in an in-memory working copy.
 - Add, edit, reorder, and delete coaching points for each drill.
 - Manage reusable modifications and their options, and choose which drills use each modification. Deletion warns about affected drills, supports cancellation or reassignment, and can map selected options so the current plan is preserved where possible.
@@ -63,7 +64,7 @@ Training JSON files use `schemaVersion: 1` and contain a human-readable top-leve
 - `catalog.stages`: ordered stages with `id`, display `label`, `order`, and `defaultDrillCount`.
 - `catalog.labels`: the available labels. `catalog.mainFilterLabelIds` determines which labels appear as the main filters; other labels are available in the additional filters.
 - `catalog.modifications`: reusable selectable drill modifications, each with a `single-select` type and a list of options. A modification can be available for multiple drills.
-- `drills`: drills with `id`, `title`, `availableStageIds`, `labelIds`, `descriptionMarkdown`, and `modificationIds` (the modifications available for that drill). A drill may also have `coachingPoints` and a future-use `diagram` field.
+- `drills`: drills with `id`, `title`, `availableStageIds`, `labelIds`, `descriptionMarkdown`, and `modificationIds` (the modifications available for that drill). A drill may also have `coachingPoints`, an `images` array of `{ "id", "mimeType", "base64" }` objects, and a future-use `diagram` field. Images may be JPEG or PNG; each drill supports up to five images, 20 MB per image and 50 MB total. Images are embedded in JSON without resizing in this increment, so exports can become large.
 
 IDs within each collection must be unique, and references must point to existing entries. Stage orders must also be unique, and default drill counts must be integers from 0 to 100. The app validates the JSON and its references when loading and exporting it. Stage labels, drill content, labels, and modification text are displayed as authored in the JSON; only the application interface is translated.
 

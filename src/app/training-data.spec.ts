@@ -53,6 +53,72 @@ describe('parseTrainingData', () => {
 
     expect(data.catalog.stages[0]?.defaultDrillCount).toBe(0);
     expect(data.drills[0]?.title).toBe('Passing drill');
+    expect(data.drills[0]?.images).toEqual([]);
+  });
+
+  it('accepts and normalizes drill images', () => {
+    const data = {
+      ...validData,
+      drills: [
+        {
+          ...validData.drills[0],
+          images: [{ id: 'photo-1', mimeType: 'image/jpeg', base64: '/9j/AA==' }],
+        },
+      ],
+    };
+
+    expect(parseTrainingData(data).drills[0]?.images).toEqual([
+      { id: 'photo-1', mimeType: 'image/jpeg', base64: '/9j/AA==' },
+    ]);
+  });
+
+  it('rejects unsupported image MIME types, invalid Base64, and mismatched image data', () => {
+    const makeData = (image: Record<string, unknown>) => ({
+      ...validData,
+      drills: [{ ...validData.drills[0], images: [{ id: 'photo-1', ...image }] }],
+    });
+
+    expect(() =>
+      parseTrainingData(makeData({ mimeType: 'image/svg+xml', base64: 'PHN2Zz4=' })),
+    ).toThrow('validation.imageMimeType');
+    expect(() =>
+      parseTrainingData(makeData({ mimeType: 'image/png', base64: 'not base64' })),
+    ).toThrow('validation.imageBase64');
+    expect(() =>
+      parseTrainingData(makeData({ mimeType: 'image/png', base64: '/9j/AA==' })),
+    ).toThrow('validation.imageContentType');
+  });
+
+  it('rejects too many images on a drill and duplicate image IDs', () => {
+    const duplicateImages = {
+      id: 'photo-1',
+      mimeType: 'image/jpeg',
+      base64: '/9j/AA==',
+    };
+    const tooManyImages = {
+      ...validData,
+      drills: [
+        {
+          ...validData.drills[0],
+          images: Array.from({ length: 6 }, (_, index) => ({
+            ...duplicateImages,
+            id: `photo-${index}`,
+          })),
+        },
+      ],
+    };
+    expect(() => parseTrainingData(tooManyImages)).toThrow('validation.imageCountLimit');
+
+    const duplicateIds = {
+      ...validData,
+      drills: [
+        {
+          ...validData.drills[0],
+          images: [duplicateImages, duplicateImages],
+        },
+      ],
+    };
+    expect(() => parseTrainingData(duplicateIds)).toThrow('validation.duplicateId');
   });
 
   it('accepts the maximum default drill count and rejects counts above it', () => {

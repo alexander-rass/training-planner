@@ -9,15 +9,20 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { filterByQuery } from './editor-utils';
+import { filterByQuery, nextAvailableId } from './editor-utils';
 import { DrillAssignmentList } from './drill-assignment-list';
 import { MarkdownDescriptionEditor } from './markdown-description-editor';
 import {
   Drill,
+  DrillImage,
   LabelDefinition,
+  MAX_IMAGES_PER_DRILL,
+  MAX_IMAGE_SIZE_BYTES,
+  MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES,
   ModificationDefinition,
   StageDefinition,
   TrainingData,
+  base64ByteLength,
 } from './training-data';
 import { TranslationMessage } from './translation-message';
 
@@ -52,6 +57,11 @@ export class TrainingDataDrillsEditor implements OnChanges {
   protected readonly selectedDrillId = signal<string | null>(null);
   protected readonly assignmentPicker = signal<'labels' | 'modifications' | null>(null);
   protected readonly assignmentSearchQuery = signal('');
+  protected readonly isAddingImages = signal(false);
+  protected readonly maxImagesPerDrill = MAX_IMAGES_PER_DRILL;
+  protected readonly maxImageSizeMegabytes = MAX_IMAGE_SIZE_BYTES / 1_000_000;
+  protected readonly maxTotalImageSizeMegabytes =
+    MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES / 1_000_000;
   private readonly pendingNewDrillId = signal<string | null>(null);
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -191,6 +201,7 @@ export class TrainingDataDrillsEditor implements OnChanges {
       labelIds: [],
       descriptionMarkdown: '',
       modificationIds: [],
+      images: [],
     };
     this.pendingNewDrillId.set(drill.id);
     this.requestChange(
@@ -257,6 +268,102 @@ export class TrainingDataDrillsEditor implements OnChanges {
       ...current,
       coachingPoints: [...(current.coachingPoints ?? []), point],
     }));
+  }
+
+  protected async onDrillImagesSelected(drill: Drill, event: Event): Promise<void> {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (files.length === 0 || this.isLoading || this.isAddingImages()) {
+      return;
+    }
+
+    const currentDrill = this.trainingData.drills.find((candidate) => candidate.id === drill.id);
+    if (!currentDrill) {
+      return;
+    }
+
+    const currentImages = currentDrill.images ?? [];
+    if (currentImages.length + files.length > MAX_IMAGES_PER_DRILL) {
+      this.validationError.emit({
+        key: 'editor.imageCountLimit',
+        params: { max: MAX_IMAGES_PER_DRILL },
+      });
+      return;
+    }
+    if (files.some((file) => !isSupportedImageType(file.type))) {
+      this.validationError.emit({ key: 'editor.imageTypeUnsupported' });
+      return;
+    }
+    if (files.some((file) => file.size > MAX_IMAGE_SIZE_BYTES)) {
+      this.validationError.emit({
+        key: 'editor.imageSizeLimit',
+        params: { max: MAX_IMAGE_SIZE_BYTES / 1_000_000 },
+      });
+      return;
+    }
+
+    const currentSize = currentImages.reduce(
+      (total, image) => total + base64ByteLength(image.base64),
+      0,
+    );
+    const selectedSize = files.reduce((total, file) => total + file.size, 0);
+    if (currentSize + selectedSize > MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES) {
+      this.validationError.emit({
+        key: 'editor.imageTotalSizeLimit',
+        params: { max: MAX_TOTAL_IMAGE_SIZE_PER_DRILL_BYTES / 1_000_000 },
+      });
+      return;
+    }
+
+    this.isAddingImages.set(true);
+    let images: DrillImage[];
+    try {
+      const imageIds = currentImages.map((image) => image.id);
+      images = [];
+      for (const file of files) {
+        if (!isSupportedImageType(file.type)) {
+          this.validationError.emit({ key: 'editor.imageTypeUnsupported' });
+          return;
+        }
+        const id = nextAvailableId(`${drill.id}-image`, imageIds);
+        imageIds.push(id);
+        images.push({
+          id,
+          mimeType: file.type,
+          base64: await fileToBase64(file),
+        });
+      }
+    } catch {
+      this.validationError.emit({ key: 'editor.imageReadFailed' });
+      return;
+    } finally {
+      this.isAddingImages.set(false);
+    }
+
+    this.updateDrill(drill.id, (current) => ({
+      ...current,
+      images: [...(current.images ?? []), ...images],
+    }));
+  }
+
+  protected deleteDrillImage(drill: Drill, imageId: string): void {
+    if (this.isLoading || this.isAddingImages()) {
+      return;
+    }
+
+    this.updateDrill(drill.id, (current) => ({
+      ...current,
+      images: (current.images ?? []).filter((image) => image.id !== imageId),
+    }));
+  }
+
+  protected imageSource(image: DrillImage): string {
+    return `data:${image.mimeType};base64,${image.base64}`;
   }
 
   protected onCoachingPointChanged(drill: Drill, index: number, event: Event): void {
@@ -454,4 +561,18 @@ export class TrainingDataDrillsEditor implements OnChanges {
       clearFilters ? { trainingData, clearFilters } : { trainingData },
     );
   }
+}
+
+function isSupportedImageType(value: string): value is DrillImage['mimeType'] {
+  return value === 'image/jpeg' || value === 'image/png';
+}
+
+async function fileToBase64(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const chunks: string[] = [];
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    chunks.push(String.fromCharCode(...bytes.subarray(offset, offset + chunkSize)));
+  }
+  return btoa(chunks.join(''));
 }
